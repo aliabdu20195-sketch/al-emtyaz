@@ -1,548 +1,2413 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>مدارس الامتياز الأهلية النموذجية - لوحة التحكم</title>
-<style>
-*{margin:0;padding:0;box-sizing:border-box}
-:root{--primary:#1a5f7a;--secondary:#159895;--bg:#f0f4f8;--card:#fff;--text:#1e293b;--muted:#64748b;--light:#f8fafc;--border:#e2e8f0;--success:#10b981;--warning:#f59e0b;--danger:#ef4444}
-body{font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;background:var(--bg);line-height:1.6}
-.dashboard-header{background:linear-gradient(135deg,var(--primary),var(--secondary));color:#fff;padding:1rem 2rem;display:flex;justify-content:space-between;align-items:center;box-shadow:0 4px 20px rgba(0,0,0,.1)}
-.logo-section{display:flex;align-items:center;gap:1rem}
-.school-logo{font-size:3rem;background:rgba(255,255,255,.2);width:4rem;height:4rem;border-radius:50%;display:flex;align-items:center;justify-content:center}
-.school-info h1{font-size:1.5rem;font-weight:700}
-.school-info p{font-size:.875rem;opacity:.9}
-.header-actions{display:flex;align-items:center;gap:1rem}
-.user-avatar{font-size:2rem;background:rgba(255,255,255,.2);width:3rem;height:3rem;border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer}
-.btn{padding:.625rem 1.25rem;border-radius:.5rem;border:none;font-size:.875rem;font-weight:600;cursor:pointer;transition:all .2s;display:inline-flex;align-items:center;gap:.375rem}
-.btn-primary{background:linear-gradient(135deg,var(--primary),var(--secondary));color:#fff}
-.btn-primary:hover{transform:translateY(-1px);box-shadow:0 4px 15px rgba(21,152,149,.4)}
-.btn-sm{padding:.375rem .875rem;font-size:.75rem}
-.dashboard-nav{display:flex;background:var(--card);padding:0 2rem;border-bottom:2px solid var(--border);gap:.25rem;overflow-x:auto}
-.nav-tab{padding:1rem 1.5rem;border:none;background:none;font-size:.9375rem;font-weight:600;color:var(--muted);cursor:pointer;border-bottom:3px solid transparent;transition:all .3s;display:flex;align-items:center;gap:.5rem;white-space:nowrap}
-.nav-tab:hover{color:var(--primary);background:var(--light)}
-.nav-tab.active{color:var(--primary);border-bottom-color:var(--secondary);background:#f0fdfa}
-.panel{display:none;padding:1.5rem 2rem;animation:fadeIn .3s ease}
-.panel.active{display:block}
-@keyframes fadeIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
-.panel-header{margin-bottom:1.5rem}
-.panel-header h2{font-size:1.375rem;color:var(--text);margin-bottom:.5rem}
-.panel-header p{color:var(--muted)}
-.stats-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:1rem;margin-top:1rem}
-.stat-card{background:var(--card);padding:1.25rem;border-radius:.75rem;text-align:center;box-shadow:0 2px 10px rgba(0,0,0,.05);border-right:4px solid var(--secondary)}
-.stat-number{font-size:1.75rem;font-weight:800;color:var(--primary)}
-.stat-label{font-size:.8125rem;color:var(--muted);margin-top:.25rem}
-.dashboard-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:1.25rem}
-.dash-card{background:var(--card);border-radius:1rem;padding:1.25rem;box-shadow:0 2px 15px rgba(0,0,0,.05);transition:transform .2s,box-shadow .2s;will-change:transform}
-.dash-card:hover{transform:translateY(-2px);box-shadow:0 8px 25px rgba(0,0,0,.1)}
-.dash-card.full-width{grid-column:1/-1}
-.card-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem;padding-bottom:.75rem;border-bottom:1px solid #f1f5f9}
-.card-header h3{font-size:1rem;color:var(--text)}
-.attendance-list{display:flex;flex-direction:column;gap:.75rem}
-.attendance-item{display:flex;align-items:center;gap:.75rem}
-.class-name{min-width:140px;font-size:.8125rem;color:#475569}
-.attendance-bar{flex:1;height:1.5rem;background:#f1f5f9;border-radius:.75rem;position:relative;overflow:hidden}
-.bar-fill{height:100%;background:linear-gradient(90deg,var(--secondary),var(--primary));border-radius:.75rem}
-.bar-text{position:absolute;left:.5rem;top:50%;transform:translateY(-50%);font-size:.6875rem;font-weight:700;color:var(--primary)}
-.grades-table{width:100%;border-collapse:collapse;font-size:.8125rem}
-.grades-table th{background:var(--light);padding:.625rem;text-align:center;color:var(--muted);font-weight:600}
-.grades-table td{padding:.625rem;text-align:center;border-bottom:1px solid #f1f5f9}
-.grades-table tr:hover td{background:var(--light)}
-.total{font-weight:700;color:var(--primary)}
-.total.excellent{color:var(--secondary)}
-.day-selector{display:flex;gap:.25rem}
-.day-btn{padding:.375rem .875rem;border:1px solid var(--border);background:#fff;border-radius:.375rem;font-size:.75rem;cursor:pointer;transition:all .2s}
-.day-btn.active,.day-btn:hover{background:var(--primary);color:#fff;border-color:var(--primary)}
-.schedule-grid{display:flex;flex-direction:column;gap:.5rem}
-.schedule-slot{display:grid;grid-template-columns:120px 1fr 80px;align-items:center;padding:.75rem 1rem;background:var(--light);border-radius:.625rem;gap:1rem}
-.time{font-size:.75rem;color:var(--muted);font-weight:600}
-.subject{padding:.375rem .875rem;border-radius:1.25rem;font-size:.8125rem;font-weight:600;text-align:center}
-.subject.math{background:#dbeafe;color:#1e40af}
-.subject.arabic{background:#fef3c7;color:#92400e}
-.subject.science{background:#d1fae5;color:#065f46}
-.subject.english{background:#fce7f3;color:#9d174d}
-.subject.islamic{background:#ede9fe;color:#5b21b6}
-.subject.break{background:#f3f4f6;color:#6b7280}
-.room{font-size:.75rem;color:#94a3b8;text-align:left}
-.homework-list,.parent-homework{display:flex;flex-direction:column;gap:.75rem}
-.homework-item,.ph-item{display:flex;align-items:center;gap:.75rem;padding:.875rem;background:var(--light);border-radius:.625rem;border-right:3px solid var(--border)}
-.hw-subject,.ph-subject{padding:.25rem .75rem;border-radius:.375rem;font-size:.6875rem;font-weight:700;min-width:60px;text-align:center}
-.hw-subject.math,.ph-subject.math{background:#dbeafe;color:#1e40af}
-.hw-subject.science,.ph-subject.science{background:#d1fae5;color:#065f46}
-.hw-subject.arabic,.ph-subject.arabic{background:#fef3c7;color:#92400e}
-.hw-details,.ph-details{flex:1}
-.hw-details p,.ph-details p{font-size:.8125rem;color:#334155;margin-bottom:.25rem}
-.hw-due,.ph-due{font-size:.6875rem;color:#94a3b8}
-.hw-status{font-size:.75rem;font-weight:600;padding:.25rem .625rem;border-radius:.75rem}
-.hw-status.pending{background:#fef3c7;color:#92400e}
-.hw-status.submitted{background:#d1fae5;color:#065f46}
-.ph-item.done{border-right-color:var(--success);opacity:.7}
-.messages-list{display:flex;flex-direction:column;gap:.625rem}
-.message-item{display:flex;align-items:flex-start;gap:.75rem;padding:.875rem;border-radius:.625rem;transition:background .2s;cursor:pointer}
-.message-item:hover{background:var(--light)}
-.message-item.unread{background:#f0fdfa;border-right:3px solid var(--secondary)}
-.msg-avatar{font-size:1.75rem;width:2.75rem;height:2.75rem;background:var(--border);border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0}
-.msg-content{flex:1}
-.msg-sender{font-weight:700;font-size:.8125rem;color:var(--text);margin-bottom:.25rem}
-.msg-text{font-size:.75rem;color:var(--muted);line-height:1.5}
-.msg-time{font-size:.6875rem;color:#94a3b8;margin-top:.25rem}
-.msg-badge{background:var(--danger);color:#fff;font-size:.6875rem;font-weight:700;width:1.375rem;height:1.375rem;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0}
-.child-selector{display:flex;gap:.625rem;margin-top:1rem}
-.child-btn{padding:.625rem 1rem;border:2px solid var(--border);background:#fff;border-radius:.625rem;cursor:pointer;display:flex;align-items:center;gap:.5rem;font-size:.875rem;transition:all .2s}
-.child-btn.active{border-color:var(--secondary);background:#f0fdfa;color:var(--primary);font-weight:600}
-.student-profile{display:flex;align-items:center;gap:1rem;margin-bottom:1.25rem;padding-bottom:1.25rem;border-bottom:1px solid #f1f5f9}
-.profile-avatar{font-size:3rem;width:4rem;height:4rem;background:linear-gradient(135deg,var(--primary),var(--secondary));border-radius:50%;display:flex;align-items:center;justify-content:center}
-.profile-info h4{font-size:1.125rem;color:var(--text);margin-bottom:.25rem}
-.profile-info p{font-size:.8125rem;color:var(--muted);margin-bottom:.5rem}
-.profile-tags{display:flex;gap:.5rem;flex-wrap:wrap}
-.tag{padding:.25rem .625rem;background:#f1f5f9;border-radius:.75rem;font-size:.6875rem;color:var(--muted)}
-.tag.active{background:#d1fae5;color:#065f46}
-.quick-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:.75rem}
-.q-stat{text-align:center;padding:1rem;background:var(--light);border-radius:.625rem}
-.q-icon{font-size:1.5rem;margin-bottom:.25rem}
-.q-value{font-size:1.25rem;font-weight:800;color:var(--primary)}
-.q-label{font-size:.6875rem;color:#94a3b8;margin-top:.25rem}
-.parent-grades{display:flex;flex-direction:column;gap:.875rem}
-.subject-grade{display:flex;align-items:center;gap:.75rem}
-.sg-name{min-width:90px;font-size:.8125rem;color:#475569;font-weight:600}
-.sg-bar-container{flex:1;height:1.25rem;background:#f1f5f9;border-radius:.625rem;overflow:hidden}
-.sg-bar{height:100%;background:linear-gradient(90deg,var(--secondary),var(--primary));border-radius:.625rem}
-.sg-score{min-width:40px;text-align:left;font-weight:700;color:var(--primary);font-size:.8125rem}
-.attendance-calendar{padding:.625rem}
-.cal-header{display:grid;grid-template-columns:repeat(5,1fr);text-align:center;font-size:.75rem;color:#94a3b8;font-weight:600;margin-bottom:.5rem}
-.cal-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:.375rem}
-.cal-day{aspect-ratio:1;display:flex;align-items:center;justify-content:center;border-radius:.5rem;font-size:.8125rem;font-weight:600;background:var(--light);color:var(--muted)}
-.cal-day.present{background:#d1fae5;color:#065f46}
-.cal-day.absent{background:#fee2e2;color:#991b1b}
-.cal-day.today{border:2px solid var(--secondary)}
-.cal-legend{display:flex;gap:1rem;margin-top:1rem;justify-content:center;font-size:.75rem;color:var(--muted)}
-.dot{display:inline-block;width:.625rem;height:.625rem;border-radius:50%;margin-left:.25rem}
-.dot.present{background:var(--success)}
-.dot.absent{background:var(--danger)}
-.dot.today{border:2px solid var(--secondary);background:#fff}
-.parent-messages{padding:.625rem}
-.pm-thread{border:1px solid #f1f5f9;border-radius:.75rem;overflow:hidden}
-.pm-teacher{display:flex;align-items:center;gap:.75rem;padding:1rem;background:var(--light);border-bottom:1px solid #f1f5f9}
-.pm-avatar{font-size:2rem;width:3rem;height:3rem;background:var(--border);border-radius:50%;display:flex;align-items:center;justify-content:center}
-.pm-info strong{display:block;color:var(--text);font-size:.875rem}
-.pm-info span{font-size:.75rem;color:#94a3b8}
-.pm-chat{padding:1rem;display:flex;flex-direction:column;gap:.75rem;max-height:300px;overflow-y:auto}
-.pm-msg{max-width:80%;padding:.75rem 1rem;border-radius:.75rem;font-size:.8125rem;line-height:1.6}
-.pm-msg.received{background:#f1f5f9;color:#334155;align-self:flex-start;border-bottom-right-radius:.25rem}
-.pm-msg.sent{background:linear-gradient(135deg,var(--primary),var(--secondary));color:#fff;align-self:flex-end;border-bottom-left-radius:.25rem}
-.pm-time{display:block;font-size:.6875rem;margin-top:.375rem;opacity:.7}
-.pm-input{display:flex;gap:.625rem;padding:1rem;border-top:1px solid #f1f5f9}
-.pm-input input{flex:1;padding:.625rem 1rem;border:1px solid var(--border);border-radius:.5rem;font-size:.8125rem;outline:none}
-.pm-input input:focus{border-color:var(--secondary)}
-.news-feed{display:flex;flex-direction:column;gap:.875rem}
-.news-item{display:flex;gap:.875rem;padding:.875rem;background:var(--light);border-radius:.75rem;transition:background .2s}
-.news-item:hover{background:#f1f5f9}
-.news-image{font-size:2.25rem;width:4rem;height:4rem;background:#fff;border-radius:.75rem;display:flex;align-items:center;justify-content:center;flex-shrink:0}
-.news-content h4{font-size:.9375rem;color:var(--text);margin-bottom:.375rem}
-.news-content p{font-size:.8125rem;color:var(--muted);line-height:1.5;margin-bottom:.5rem}
-.news-date{font-size:.6875rem;color:#94a3b8}
-.upload-sections{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:1.25rem;margin-bottom:1.5rem}
-.upload-card{background:var(--card);border-radius:1rem;padding:1.5rem 1.25rem;text-align:center;box-shadow:0 2px 15px rgba(0,0,0,.05);transition:all .3s;border:2px solid transparent}
-.upload-card:hover{transform:translateY(-5px);box-shadow:0 12px 30px rgba(0,0,0,.1);border-color:var(--secondary)}
-.upload-icon{font-size:3rem;margin-bottom:.75rem}
-.upload-card h3{font-size:1rem;color:var(--text);margin-bottom:.5rem}
-.upload-card p{font-size:.8125rem;color:#94a3b8;margin-bottom:1rem}
-.recent-uploads{background:var(--card);border-radius:1rem;padding:1.5rem;box-shadow:0 2px 15px rgba(0,0,0,.05)}
-.recent-uploads h3{font-size:1rem;color:var(--text);margin-bottom:1rem}
-.uploads-table{width:100%;border-collapse:collapse;font-size:.8125rem}
-.uploads-table th{background:var(--light);padding:.75rem;text-align:right;color:var(--muted);font-weight:600;border-bottom:2px solid var(--border)}
-.uploads-table td{padding:.75rem;border-bottom:1px solid #f1f5f9;color:#475569}
-.uploads-table tr:hover td{background:var(--light)}
-.file-type{font-size:1.25rem}
-.status{padding:.25rem .625rem;border-radius:.75rem;font-size:.6875rem;font-weight:600}
-.status.published{background:#d1fae5;color:#065f46}
-.status.draft{background:#fef3c7;color:#92400e}
-.activity-filters{display:flex;gap:.5rem;margin-top:1rem;flex-wrap:wrap}
-.filter-btn{padding:.5rem 1rem;border:1px solid var(--border);background:#fff;border-radius:1.25rem;font-size:.8125rem;cursor:pointer;transition:all .2s}
-.filter-btn.active,.filter-btn:hover{background:var(--primary);color:#fff;border-color:var(--primary)}
-.activities-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:1.25rem;margin-bottom:1.5rem}
-.activity-card{background:var(--card);border-radius:1rem;overflow:hidden;box-shadow:0 2px 15px rgba(0,0,0,.05);transition:all .3s;position:relative}
-.activity-card:hover{transform:translateY(-5px);box-shadow:0 12px 30px rgba(0,0,0,.12)}
-.activity-image{height:8rem;background:linear-gradient(135deg,var(--primary),var(--secondary));display:flex;align-items:center;justify-content:center;font-size:4rem}
-.activity-badge{position:absolute;top:.75rem;right:.75rem;padding:.25rem .75rem;border-radius:1.25rem;font-size:.6875rem;font-weight:700;color:#fff}
-.activity-badge.sport{background:var(--warning)}
-.activity-badge.science{background:var(--success)}
-.activity-badge.art{background:#8b5cf6}
-.activity-badge.culture{background:#ec4899}
-.activity-content{padding:1.25rem}
-.activity-content h3{font-size:1rem;color:var(--text);margin-bottom:.5rem}
-.activity-content p{font-size:.8125rem;color:var(--muted);line-height:1.5;margin-bottom:.75rem}
-.activity-meta{display:flex;gap:1rem;font-size:.75rem;color:#94a3b8;margin-bottom:.75rem}
-.activity-gallery{display:flex;gap:.5rem}
-.gallery-thumb{width:2.5rem;height:2.5rem;background:#f1f5f9;border-radius:.5rem;display:flex;align-items:center;justify-content:center;font-size:1rem}
-.gallery-more{width:2.5rem;height:2.5rem;background:var(--primary);color:#fff;border-radius:.5rem;display:flex;align-items:center;justify-content:center;font-size:.75rem;font-weight:700}
-.upcoming-section{background:var(--card);border-radius:1rem;padding:1.5rem;box-shadow:0 2px 15px rgba(0,0,0,.05)}
-.upcoming-section h3{font-size:1rem;color:var(--text);margin-bottom:1rem}
-.upcoming-list{display:flex;flex-direction:column;gap:.875rem}
-.upcoming-item{display:flex;gap:.875rem;padding:.875rem;background:var(--light);border-radius:.75rem;transition:background .2s}
-.upcoming-item:hover{background:#f1f5f9}
-.upcoming-date{background:linear-gradient(135deg,var(--primary),var(--secondary));color:#fff;border-radius:.75rem;padding:.625rem 1rem;text-align:center;min-width:3.5rem}
-.ud-day{font-size:1.5rem;font-weight:800}
-.ud-month{font-size:.6875rem;opacity:.9}
-.upcoming-info h4{font-size:.9375rem;color:var(--text);margin-bottom:.375rem}
-.upcoming-info p{font-size:.8125rem;color:var(--muted);margin-bottom:.5rem}
-.upcoming-type{font-size:.75rem;color:var(--secondary);font-weight:600}
-.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:1000;align-items:center;justify-content:center}
-.modal-overlay.active{display:flex}
-.modal{background:#fff;border-radius:1.25rem;width:90%;max-width:600px;max-height:90vh;overflow-y:auto;box-shadow:0 25px 50px rgba(0,0,0,.2)}
-.modal-header{display:flex;justify-content:space-between;align-items:center;padding:1.25rem 1.5rem;border-bottom:1px solid #f1f5f9}
-.modal-header h3{font-size:1.125rem;color:var(--text)}
-.modal-close{background:none;border:none;font-size:1.25rem;color:#94a3b8;cursor:pointer}
-.modal-body{padding:1.5rem}
-.modal-footer{display:flex;justify-content:flex-end;gap:.625rem;padding:1rem 1.5rem;border-top:1px solid #f1f5f9}
-.upload-zone{border:2px dashed #cbd5e1;border-radius:.75rem;padding:2.5rem;text-align:center;margin-bottom:1.25rem;transition:all .2s;cursor:pointer}
-.upload-zone:hover{border-color:var(--secondary);background:#f0fdfa}
-.upload-zone-icon{font-size:3rem;margin-bottom:.625rem}
-.upload-zone p{color:var(--muted);font-size:.875rem}
-.upload-zone input{display:none}
-.form-group{margin-bottom:1rem}
-.form-group label{display:block;font-size:.8125rem;font-weight:600;color:#475569;margin-bottom:.375rem}
-.form-group input,.form-group textarea,.form-group select{width:100%;padding:.625rem .875rem;border:1px solid var(--border);border-radius:.5rem;font-size:.875rem;outline:none;transition:border-color .2s}
-.form-group input:focus,.form-group textarea:focus,.form-group select:focus{border-color:var(--secondary)}
-.form-group textarea{min-height:80px;resize:vertical}
-@media(max-width:768px){
-.dashboard-header{flex-direction:column;gap:1rem;text-align:center}
-.dashboard-nav{padding:0 .625rem}
-.nav-tab{padding:.75rem 1rem;font-size:.8125rem}
-.dashboard-grid{grid-template-columns:1fr}
-.stats-row{grid-template-columns:repeat(2,1fr)}
-.quick-stats{grid-template-columns:repeat(2,1fr)}
-.schedule-slot{grid-template-columns:1fr;gap:.5rem}
-.upload-sections{grid-template-columns:1fr}
-.activities-grid{grid-template-columns:1fr}
-}
-</style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>مدارس الامتياز الأهلية النموذجية</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        * { font-family: 'Cairo', sans-serif; }
+        body { background: #f0f4f8; }
+        .glass { background: rgba(255,255,255,0.95); backdrop-filter: blur(10px); }
+        .card-hover { transition: all 0.3s ease; }
+        .card-hover:hover { transform: translateY(-5px); box-shadow: 0 20px 40px rgba(0,0,0,0.1); }
+        .gradient-primary { background: linear-gradient(135deg, #1e3a5f 0%, #2d5a87 50%, #3d7ab5 100%); }
+        .gradient-gold { background: linear-gradient(135deg, #d4af37 0%, #f4d03f 50%, #d4af37 100%); }
+        .gradient-success { background: linear-gradient(135deg, #27ae60 0%, #2ecc71 100%); }
+        .gradient-danger { background: linear-gradient(135deg, #c0392b 0%, #e74c3c 100%); }
+        .gradient-purple { background: linear-gradient(135deg, #8e44ad 0%, #9b59b6 100%); }
+        .sidebar-item { transition: all 0.3s ease; border-right: 3px solid transparent; }
+        .sidebar-item:hover, .sidebar-item.active { background: rgba(255,255,255,0.1); border-right-color: #f4d03f; }
+        .fade-in { animation: fadeIn 0.5s ease; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+        .slide-in { animation: slideIn 0.4s ease; }
+        @keyframes slideIn { from { transform: translateX(-20px); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+        .pulse-glow { animation: pulseGlow 2s infinite; }
+        @keyframes pulseGlow { 0%, 100% { box-shadow: 0 0 5px rgba(212,175,55,0.5); } 50% { box-shadow: 0 0 20px rgba(212,175,55,0.8); } }
+        .stat-card { position: relative; overflow: hidden; }
+        .stat-card::before { content: ''; position: absolute; top: -50%; right: -50%; width: 200%; height: 200%; background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%); }
+        .table-row:hover { background: #f8fafc; }
+        .btn-primary { background: linear-gradient(135deg, #1e3a5f, #2d5a87); transition: all 0.3s; }
+        .btn-primary:hover { transform: scale(1.02); box-shadow: 0 10px 30px rgba(30,58,95,0.3); }
+        .btn-gold { background: linear-gradient(135deg, #d4af37, #f4d03f); color: #1e3a5f; font-weight: 700; }
+        .modal { backdrop-filter: blur(5px); }
+        .progress-bar { transition: width 1s ease; }
+        .notification { animation: slideDown 0.5s ease; }
+        @keyframes slideDown { from { transform: translateY(-100%); } to { transform: translateY(0); } }
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #f1f1f1; }
+        ::-webkit-scrollbar-thumb { background: #1e3a5f; border-radius: 4px; }
+        .news-card { transition: all 0.3s ease; }
+        .news-card:hover { transform: translateY(-3px); box-shadow: 0 15px 30px rgba(0,0,0,0.1); }
+        .gallery-item { position: relative; overflow: hidden; border-radius: 1rem; }
+        .gallery-item img { transition: transform 0.5s ease; }
+        .gallery-item:hover img { transform: scale(1.1); }
+        .gallery-overlay { position: absolute; inset: 0; background: linear-gradient(to top, rgba(0,0,0,0.7) 0%, transparent 50%); opacity: 0; transition: opacity 0.3s; }
+        .gallery-item:hover .gallery-overlay { opacity: 1; }
+        .video-card { transition: all 0.3s ease; cursor: pointer; }
+        .video-card:hover { transform: translateY(-3px); box-shadow: 0 15px 30px rgba(0,0,0,0.15); }
+        .video-thumbnail { position: relative; }
+        .play-btn { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; background: rgba(0,0,0,0.4); opacity: 0; transition: opacity 0.3s; }
+        .video-card:hover .play-btn { opacity: 1; }
+        .hero-slider { position: relative; overflow: hidden; }
+        .hero-slide { position: absolute; inset: 0; opacity: 0; transition: opacity 1s ease; }
+        .hero-slide.active { opacity: 1; }
+        .tab-btn { transition: all 0.3s; border-bottom: 3px solid transparent; }
+        .tab-btn.active { border-bottom-color: #d4af37; color: #1e3a5f; font-weight: 700; }
+        .badge-new { animation: badgePulse 2s infinite; }
+        @keyframes badgePulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.1); } }
+    </style>
 </head>
-<body>
-<div class="school-dashboard">
-<header class="dashboard-header">
-<div class="logo-section">
-<div class="school-logo">🎓</div>
-<div class="school-info">
-<h1>مدارس الامتياز الأهلية النموذجية</h1>
-<p>نحو تعليم متميز ومبدع</p>
-</div>
-</div>
-<div class="header-actions">
-<button class="btn btn-primary" onclick="openUploadModal()"><span>⬆️</span> رفع محتوى جديد</button>
-<div class="user-avatar">👤</div>
-</div>
-</header>
+<body class="text-gray-800">
 
-<nav class="dashboard-nav">
-<button class="nav-tab active" data-tab="teachers" onclick="switchTab('teachers')"><span>👨‍🏫</span> لوحة المعلمين</button>
-<button class="nav-tab" data-tab="parents" onclick="switchTab('parents')"><span>👨‍👩‍👧</span> لوحة أولياء الأمور</button>
-<button class="nav-tab" data-tab="uploads" onclick="switchTab('uploads')"><span>📤</span> رفع الصور والأخبار</button>
-<button class="nav-tab" data-tab="activities" onclick="switchTab('activities')"><span>🎯</span> النشاطات</button>
-</nav>
+<!-- ==================== LOGIN PAGE ==================== -->
+<div id="loginPage" class="min-h-screen flex items-center justify-center gradient-primary relative overflow-hidden">
+    <div class="absolute inset-0 opacity-10">
+        <div class="absolute top-10 left-10 w-32 h-32 border-4 border-white rounded-full"></div>
+        <div class="absolute bottom-20 right-20 w-48 h-48 border-4 border-white rounded-full"></div>
+        <div class="absolute top-1/2 left-1/4 w-24 h-24 border-2 border-white rounded-full"></div>
+    </div>
+    
+    <div class="glass rounded-3xl p-8 w-full max-w-md mx-4 shadow-2xl relative z-10">
+        <div class="text-center mb-8">
+            <div class="w-20 h-20 mx-auto mb-4 gradient-gold rounded-full flex items-center justify-center pulse-glow">
+                <i class="fas fa-graduation-cap text-3xl text-white"></i>
+            </div>
+            <h1 class="text-2xl font-bold text-gray-800 mb-1">مدارس الامتياز</h1>
+            <p class="text-gray-500 text-sm">الأهلية النموذجية</p>
+            <div class="mt-2 text-xs text-gray-400">من الصف الأول الابتدائي حتى الثالث الثانوي</div>
+        </div>
 
-<div class="panel active" id="teachers-panel">
-<div class="panel-header">
-<h2>👨‍🏫 لوحة تحكم المعلمين</h2>
-<div class="stats-row">
-<div class="stat-card"><div class="stat-number">24</div><div class="stat-label">معلم/ة</div></div>
-<div class="stat-card"><div class="stat-number">156</div><div class="stat-label">طالب/ة</div></div>
-<div class="stat-card"><div class="stat-number">8</div><div class="stat-label">فصول</div></div>
-<div class="stat-card"><div class="stat-number">12</div><div class="stat-label">نشاط هذا الشهر</div></div>
-</div>
-</div>
-<div class="dashboard-grid">
-<div class="dash-card">
-<div class="card-header"><h3>📋 سجل الحضور</h3><button class="btn btn-sm">تسجيل حضور</button></div>
-<div class="attendance-list">
-<div class="attendance-item"><span class="class-name">الصف الأول الابتدائي أ</span><div class="attendance-bar"><div class="bar-fill" style="width:92%"></div><span class="bar-text">92%</span></div></div>
-<div class="attendance-item"><span class="class-name">الصف الثاني الابتدائي ب</span><div class="attendance-bar"><div class="bar-fill" style="width:88%"></div><span class="bar-text">88%</span></div></div>
-<div class="attendance-item"><span class="class-name">الصف الثالث الابتدائي أ</span><div class="attendance-bar"><div class="bar-fill" style="width:95%"></div><span class="bar-text">95%</span></div></div>
-<div class="attendance-item"><span class="class-name">الصف الرابع الابتدائي ب</span><div class="attendance-bar"><div class="bar-fill" style="width:85%"></div><span class="bar-text">85%</span></div></div>
-</div>
-</div>
-<div class="dash-card">
-<div class="card-header"><h3>📊 الدرجات والتقييم</h3><button class="btn btn-sm">إضافة درجات</button></div>
-<table class="grades-table">
-<thead><tr><th>الطالب</th><th>الاختبار 1</th><th>الاختبار 2</th><th>المشاركة</th><th>المجموع</th></tr></thead>
-<tbody>
-<tr><td>أحمد محمد</td><td>18/20</td><td>17/20</td><td>9/10</td><td class="total">44/50</td></tr>
-<tr><td>سارة عبدالله</td><td>19/20</td><td>20/20</td><td>10/10</td><td class="total excellent">49/50</td></tr>
-<tr><td>خالد سعد</td><td>15/20</td><td>16/20</td><td>8/10</td><td class="total">39/50</td></tr>
-<tr><td>نورة فهد</td><td>17/20</td><td>18/20</td><td>9/10</td><td class="total">44/50</td></tr>
-</tbody>
-</table>
-</div>
-<div class="dash-card full-width">
-<div class="card-header"><h3>📅 الجدول الدراسي</h3><div class="day-selector"><button class="day-btn active">الأحد</button><button class="day-btn">الإثنين</button><button class="day-btn">الثلاثاء</button><button class="day-btn">الأربعاء</button><button class="day-btn">الخميس</button></div></div>
-<div class="schedule-grid">
-<div class="schedule-slot"><div class="time">07:30 - 08:15</div><div class="subject math">رياضيات</div><div class="room">فصل 101</div></div>
-<div class="schedule-slot"><div class="time">08:15 - 09:00</div><div class="subject arabic">لغة عربية</div><div class="room">فصل 101</div></div>
-<div class="schedule-slot"><div class="time">09:00 - 09:30</div><div class="subject break">☕ استراحة</div><div class="room">-</div></div>
-<div class="schedule-slot"><div class="time">09:30 - 10:15</div><div class="subject science">علوم</div><div class="room">مختبر 2</div></div>
-<div class="schedule-slot"><div class="time">10:15 - 11:00</div><div class="subject english">لغة إنجليزية</div><div class="room">فصل 101</div></div>
-<div class="schedule-slot"><div class="time">11:00 - 11:45</div><div class="subject islamic">تربية إسلامية</div><div class="room">فصل 101</div></div>
-</div>
-</div>
-<div class="dash-card">
-<div class="card-header"><h3>📝 الواجبات المنزلية</h3><button class="btn btn-sm">إضافة واجب</button></div>
-<div class="homework-list">
-<div class="homework-item"><div class="hw-subject math">رياضيات</div><div class="hw-details"><p>حل تمارين الصفحة 45 - الدرس الثالث</p><span class="hw-due">📅 تسليم: 15 يوليو 2026</span></div><div class="hw-status pending">⏳ قيد الانتظار</div></div>
-<div class="homework-item"><div class="hw-subject science">علوم</div><div class="hw-details"><p>تقرير عن دورة الماء - 500 كلمة</p><span class="hw-due">📅 تسليم: 18 يوليو 2026</span></div><div class="hw-status pending">⏳ قيد الانتظار</div></div>
-<div class="homework-item"><div class="hw-subject arabic">لغة عربية</div><div class="hw-details"><p>حفظ قصيدة "أنشودة المطر"</p><span class="hw-due">📅 تسليم: 14 يوليو 2026</span></div><div class="hw-status submitted">✅ تم التسليم</div></div>
-</div>
-</div>
-<div class="dash-card">
-<div class="card-header"><h3>💬 الرسائل والإشعارات</h3><button class="btn btn-sm">رسالة جديدة</button></div>
-<div class="messages-list">
-<div class="message-item unread"><div class="msg-avatar">👨‍👩‍👧</div><div class="msg-content"><div class="msg-sender">ولي أمر: محمد العلي</div><div class="msg-text">السلام عليكم، أود الاستفسار عن موعد الاختبار النهائي...</div><div class="msg-time">منذ 10 دقائق</div></div><div class="msg-badge">1</div></div>
-<div class="message-item unread"><div class="msg-avatar">👨‍👩‍👧</div><div class="msg-content"><div class="msg-sender">ولي أمر: فاطمة الزهراء</div><div class="msg-text">شكراً على التقرير الأسبوعي، هل يمكنني مقابلة الأستاذ...</div><div class="msg-time">منذ ساعة</div></div><div class="msg-badge">1</div></div>
-<div class="message-item"><div class="msg-avatar">🏫</div><div class="msg-content"><div class="msg-sender">إدارة المدرسة</div><div class="msg-text">تذكير: اجتماع هيئة التدريس غداً الساعة 3:00 مساءً</div><div class="msg-time">منذ 3 ساعات</div></div></div>
-</div>
-</div>
-</div>
+        <div class="space-y-4">
+            <div>
+                <label class="block text-sm font-semibold text-gray-700 mb-2">نوع الدخول</label>
+                <select id="loginType" onchange="updateLoginFields()" class="w-full px-4 py-3 rounded-xl border border-gray-200 focus:border-blue-500 focus:ring-2 focus:ring-blue-200 outline-none transition">
+                    <option value="admin">👤 مدير النظام</option>
+                    <option value="teacher">👨‍🏫 مدرس</option>
+                    <option value="parent">👨‍👩‍👧 ولي أمر</option>
+                    <option value="visitor">👁️ زائر</option>
+                </select>
+            </div>
+            
+            <div id="teacherSelect" class="hidden">
+                <label class="block text-sm font-semibold text-gray-700 mb-2">اختر المدرس</label>
+                <select id="teacherLoginSelect" class="w-full px-4 py-3 rounded-xl border border-gray-200 focus:border-blue-500 focus:ring-2 focus:ring-blue-200 outline-none transition"></select>
+            </div>
+            
+            <div id="parentSelect" class="hidden">
+                <label class="block text-sm font-semibold text-gray-700 mb-2">اختر ولي الأمر</label>
+                <select id="parentLoginSelect" class="w-full px-4 py-3 rounded-xl border border-gray-200 focus:border-blue-500 focus:ring-2 focus:ring-blue-200 outline-none transition"></select>
+            </div>
+
+            <div>
+                <label class="block text-sm font-semibold text-gray-700 mb-2">كلمة المرور</label>
+                <div class="relative">
+                    <input type="password" id="loginPassword" value="123456" class="w-full px-4 py-3 rounded-xl border border-gray-200 focus:border-blue-500 focus:ring-2 focus:ring-blue-200 outline-none transition pl-12" placeholder="أدخل كلمة المرور">
+                    <i class="fas fa-lock absolute left-4 top-1/2 transform -translate-y-1/2 text-gray-400"></i>
+                </div>
+                <p class="text-xs text-gray-400 mt-1">الافتراضي: 123456</p>
+            </div>
+
+            <button onclick="login()" class="w-full btn-primary text-white py-3 rounded-xl font-bold text-lg shadow-lg hover:shadow-xl transition">
+                دخول النظام <i class="fas fa-arrow-left mr-2"></i>
+            </button>
+        </div>
+
+        <div class="mt-6 text-center">
+            <button onclick="showVisitorPage()" class="text-blue-600 hover:text-blue-800 text-sm font-semibold transition">
+                <i class="fas fa-globe ml-1"></i> تصفح الموقع كزائر
+            </button>
+        </div>
+    </div>
 </div>
 
-<div class="panel" id="parents-panel">
-<div class="panel-header">
-<h2>👨‍👩‍👧 لوحة تحكم أولياء الأمور</h2>
-<div class="child-selector">
-<button class="child-btn active"><span>👦</span> أحمد محمد (الصف 3)</button>
-<button class="child-btn"><span>👧</span> سارة محمد (الصف 1)</button>
-</div>
-</div>
-<div class="dashboard-grid">
-<div class="dash-card">
-<div class="card-header"><h3>👤 ملف الطالب</h3></div>
-<div class="student-profile"><div class="profile-avatar">👦</div><div class="profile-info"><h4>أحمد محمد العلي</h4><p>الصف الثالث الابتدائي - الفصل أ</p><div class="profile-tags"><span class="tag">رقم الطالب: 2026-0342</span><span class="tag active">الحالة: منتظم</span></div></div></div>
-<div class="quick-stats">
-<div class="q-stat"><div class="q-icon">📊</div><div class="q-value">92%</div><div class="q-label">المعدل العام</div></div>
-<div class="q-stat"><div class="q-icon">✅</div><div class="q-value">28/30</div><div class="q-label">أيام الحضور</div></div>
-<div class="q-stat"><div class="q-icon">📝</div><div class="q-value">12</div><div class="q-label">واجب منجز</div></div>
-<div class="q-stat"><div class="q-icon">⭐</div><div class="q-value">8</div><div class="q-label">نشاط مشارك</div></div>
-</div>
-</div>
-<div class="dash-card">
-<div class="card-header"><h3>📊 درجات الفصل الدراسي</h3><button class="btn btn-sm">عرض التفاصيل</button></div>
-<div class="parent-grades">
-<div class="subject-grade"><div class="sg-name">رياضيات</div><div class="sg-bar-container"><div class="sg-bar" style="width:92%"></div></div><div class="sg-score">92%</div></div>
-<div class="subject-grade"><div class="sg-name">لغة عربية</div><div class="sg-bar-container"><div class="sg-bar" style="width:88%"></div></div><div class="sg-score">88%</div></div>
-<div class="subject-grade"><div class="sg-name">علوم</div><div class="sg-bar-container"><div class="sg-bar" style="width:95%"></div></div><div class="sg-score">95%</div></div>
-<div class="subject-grade"><div class="sg-name">لغة إنجليزية</div><div class="sg-bar-container"><div class="sg-bar" style="width:85%"></div></div><div class="sg-score">85%</div></div>
-<div class="subject-grade"><div class="sg-name">تربية إسلامية</div><div class="sg-bar-container"><div class="sg-bar" style="width:90%"></div></div><div class="sg-score">90%</div></div>
-</div>
-</div>
-<div class="dash-card">
-<div class="card-header"><h3>📅 سجل الحضور - يوليو 2026</h3></div>
-<div class="attendance-calendar">
-<div class="cal-header"><span>أحد</span><span>إثن</span><span>ثل</span><span>أرب</span><span>خم</span></div>
-<div class="cal-grid">
-<div class="cal-day present">1</div><div class="cal-day present">2</div><div class="cal-day present">3</div><div class="cal-day present">4</div><div class="cal-day present">5</div>
-<div class="cal-day absent">6</div><div class="cal-day present">7</div><div class="cal-day present">8</div><div class="cal-day present">9</div><div class="cal-day present">10</div>
-<div class="cal-day present">11</div><div class="cal-day today present">12</div><div class="cal-day">13</div><div class="cal-day">14</div><div class="cal-day">15</div>
-</div>
-<div class="cal-legend"><span><span class="dot present"></span> حاضر</span><span><span class="dot absent"></span> غائب</span><span><span class="dot today"></span> اليوم</span></div>
-</div>
-</div>
-<div class="dash-card">
-<div class="card-header"><h3>📝 الواجبات المنزلية</h3></div>
-<div class="parent-homework">
-<div class="ph-item"><div class="ph-subject math">رياضيات</div><div class="ph-details"><p>حل تمارين الصفحة 45</p><span class="ph-due">⏰ تسليم غداً</span></div><div class="ph-status">⏳</div></div>
-<div class="ph-item"><div class="ph-subject science">علوم</div><div class="ph-details"><p>تقرير عن دورة الماء</p><span class="ph-due">⏰ تسليم بعد 3 أيام</span></div><div class="ph-status">⏳</div></div>
-<div class="ph-item done"><div class="ph-subject arabic">لغة عربية</div><div class="ph-details"><p>حفظ قصيدة "أنشودة المطر"</p><span class="ph-due">✅ تم التسليم</span></div><div class="ph-status">✅</div></div>
-</div>
-</div>
-<div class="dash-card full-width">
-<div class="card-header"><h3>💬 التواصل مع المعلمين</h3><button class="btn btn-sm">رسالة جديدة</button></div>
-<div class="parent-messages">
-<div class="pm-thread">
-<div class="pm-teacher"><div class="pm-avatar">👨‍🏫</div><div class="pm-info"><strong>أ. خالد الفهد</strong><span>معلم الرياضيات</span></div></div>
-<div class="pm-chat">
-<div class="pm-msg received"><p>السلام عليكم، أحمد يحتاج لمزيد من التدريب على ضرب الأعداد الكسرية. أنصحكم بالتدريب اليومي لمدة 15 دقيقة.</p><span class="pm-time">أمس - 4:30 م</span></div>
-<div class="pm-msg sent"><p>وعليكم السلام، شكراً لاهتمامكم. سأتابع معه بشكل يومي إن شاء الله.</p><span class="pm-time">أمس - 6:00 م</span></div>
-</div>
-<div class="pm-input"><input type="text" placeholder="اكتب رسالتك هنا..."><button class="btn btn-primary">إرسال</button></div>
-</div>
-</div>
-</div>
-<div class="dash-card full-width">
-<div class="card-header"><h3>📰 أخبار وإعلانات المدرسة</h3></div>
-<div class="news-feed">
-<div class="news-item"><div class="news-image">🎉</div><div class="news-content"><h4>حفل ختام الفصل الدراسي</h4><p>سيقام حفل ختام الفصل الدراسي يوم الخميس القادم في قاعة المدرسة الرئيسية...</p><span class="news-date">📅 10 يوليو 2026</span></div></div>
-<div class="news-item"><div class="news-image">📚</div><div class="news-content"><h4>بدء التسجيل للفصل الدراسي الجديد</h4><p>تعلن إدارة المدرسة عن فتح باب التسجيل للفصل الدراسي الجديد 2026-2027...</p><span class="news-date">📅 8 يوليو 2026</span></div></div>
-<div class="news-item"><div class="news-image">🏆</div><div class="news-content"><h4>فوز فريق المدرسة في مسابقة الرياضيات</h4><p>تهنئ إدارة المدرسة فريق الرياضيات لفوزه بالمركز الأول على مستوى المنطقة...</p><span class="news-date">📅 5 يوليو 2026</span></div></div>
-</div>
-</div>
-</div>
+<!-- ==================== MAIN APP ==================== -->
+<div id="mainApp" class="hidden min-h-screen flex">
+    
+    <!-- Sidebar -->
+    <aside id="sidebar" class="w-72 gradient-primary text-white flex flex-col shadow-2xl transition-all duration-300">
+        <div class="p-6 border-b border-white/10">
+            <div class="flex items-center gap-3">
+                <div class="w-12 h-12 gradient-gold rounded-xl flex items-center justify-center">
+                    <i class="fas fa-graduation-cap text-xl text-white"></i>
+                </div>
+                <div>
+                    <h2 class="font-bold text-lg leading-tight">مدارس الامتياز</h2>
+                    <p class="text-xs text-blue-200">الأهلية النموذجية</p>
+                </div>
+            </div>
+        </div>
+
+        <nav class="flex-1 py-4 overflow-y-auto" id="sidebarMenu"></nav>
+
+        <div class="p-4 border-t border-white/10">
+            <div class="glass rounded-xl p-3">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-full bg-white/20 flex items-center justify-center">
+                        <i class="fas fa-user"></i>
+                    </div>
+                    <div class="flex-1 min-w-0">
+                        <p id="userName" class="font-semibold text-sm truncate">مدير النظام</p>
+                        <p id="userRole" class="text-xs text-blue-200">مدير</p>
+                    </div>
+                </div>
+                <button onclick="logout()" class="w-full mt-3 bg-white/10 hover:bg-white/20 text-white py-2 rounded-lg text-sm transition">
+                    <i class="fas fa-sign-out-alt ml-1"></i> خروج
+                </button>
+            </div>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="flex-1 flex flex-col min-h-screen overflow-hidden">
+        <!-- Top Bar -->
+        <header class="glass border-b border-gray-200 px-6 py-4 flex items-center justify-between sticky top-0 z-30">
+            <div class="flex items-center gap-4">
+                <button onclick="toggleSidebar()" class="lg:hidden p-2 rounded-lg hover:bg-gray-100 transition">
+                    <i class="fas fa-bars text-xl text-gray-600"></i>
+                </button>
+                <h1 id="pageTitle" class="text-2xl font-bold text-gray-800">لوحة التحكم</h1>
+            </div>
+            <div class="flex items-center gap-4">
+                <button onclick="exportToCSV()" class="hidden md:flex items-center gap-2 bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-lg transition text-sm font-semibold">
+                    <i class="fas fa-file-excel"></i> تصدير Excel
+                </button>
+                <button onclick="importFromCSV()" class="hidden md:flex items-center gap-2 bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg transition text-sm font-semibold">
+                    <i class="fas fa-upload"></i> استيراد Excel
+                </button>
+                <input type="file" id="csvImport" accept=".csv" class="hidden" onchange="handleCSVImport(event)">
+                
+                <div class="relative">
+                    <button onclick="toggleNotifications()" class="p-2 rounded-lg hover:bg-gray-100 transition relative">
+                        <i class="fas fa-bell text-xl text-gray-600"></i>
+                        <span id="notifBadge" class="absolute -top-1 -right-1 w-5 h-5 bg-red-500 text-white text-xs rounded-full flex items-center justify-center hidden">0</span>
+                    </button>
+                    <div id="notificationsPanel" class="hidden absolute left-0 top-full mt-2 w-80 glass rounded-xl shadow-xl border border-gray-200 p-4 z-50">
+                        <h3 class="font-bold text-gray-800 mb-3">الإشعارات</h3>
+                        <div id="notificationsList" class="space-y-2 max-h-60 overflow-y-auto"></div>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Content Area -->
+        <div id="contentArea" class="flex-1 p-6 overflow-y-auto"></div>
+    </main>
 </div>
 
-<div class="panel" id="uploads-panel">
-<div class="panel-header"><h2>📤 رفع الصور والأخبار والنشاطات</h2><p>إدارة المحتوى والوسائط الخاصة بالمدرسة</p></div>
-<div class="upload-sections">
-<div class="upload-card"><div class="upload-icon">📰</div><h3>رفع خبر جديد</h3><p>أضف أخبار وإعلانات المدرسة</p><button class="btn btn-primary">رفع خبر</button></div>
-<div class="upload-card"><div class="upload-icon">📸</div><h3>رفع صور</h3><p>أضف صور الفعاليات والأنشطة</p><button class="btn btn-primary">رفع صور</button></div>
-<div class="upload-card"><div class="upload-icon">🎯</div><h3>إضافة نشاط</h3><p>سجل الأنشطة والفعاليات المدرسية</p><button class="btn btn-primary">إضافة نشاط</button></div>
-<div class="upload-card"><div class="upload-icon">📄</div><h3>رفع مستندات</h3><p>جداول، خطط، تقارير</p><button class="btn btn-primary">رفع مستند</button></div>
-</div>
-<div class="recent-uploads">
-<h3>📁 الملفات المرفوعة حديثاً</h3>
-<table class="uploads-table">
-<thead><tr><th>النوع</th><th>العنوان</th><th>التاريخ</th><th>الحجم</th><th>الحالة</th><th>إجراءات</th></tr></thead>
-<tbody>
-<tr><td><span class="file-type">📰</span></td><td>حفل ختام الفصل الدراسي</td><td>10 يوليو 2026</td><td>2.3 MB</td><td><span class="status published">✅ منشور</span></td><td><button class="icon-btn">✏️</button><button class="icon-btn">🗑️</button></td></tr>
-<tr><td><span class="file-type">📸</span></td><td>صور رحلة المتحف (15 صورة)</td><td>9 يوليو 2026</td><td>45.2 MB</td><td><span class="status published">✅ منشور</span></td><td><button class="icon-btn">✏️</button><button class="icon-btn">🗑️</button></td></tr>
-<tr><td><span class="file-type">🎯</span></td><td>نشاط اليوم الرياضي</td><td>8 يوليو 2026</td><td>1.8 MB</td><td><span class="status draft">📝 مسودة</span></td><td><button class="icon-btn">✏️</button><button class="icon-btn">🗑️</button></td></tr>
-<tr><td><span class="file-type">📄</span></td><td>جدول الاختبارات النهائية</td><td>7 يوليو 2026</td><td>856 KB</td><td><span class="status published">✅ منشور</span></td><td><button class="icon-btn">✏️</button><button class="icon-btn">🗑️</button></td></tr>
-</tbody>
-</table>
-</div>
+<!-- ==================== VISITOR PAGE ==================== -->
+<div id="visitorPage" class="hidden">
+    <!-- Hero Slider -->
+    <section class="gradient-primary text-white relative overflow-hidden h-[500px]">
+        <div class="hero-slider h-full" id="heroSlider">
+            <div class="hero-slide active" style="background: linear-gradient(135deg, #1e3a5f 0%, #2d5a87 100%);">
+                <div class="absolute inset-0 flex items-center justify-center">
+                    <div class="container mx-auto px-6 text-center">
+                        <h1 class="text-5xl md:text-6xl font-bold mb-6 leading-tight">
+                            نُنشئ جيلاً <span class="text-yellow-300">متميزاً</span><br>
+                            لمستقبل <span class="text-yellow-300">واعد</span>
+                        </h1>
+                        <p class="text-xl text-blue-100 mb-8 max-w-2xl mx-auto">
+                            مدرسة أهلية نموذجية من الصف الأول الابتدائي حتى الثالث الثانوي — بنين وبنات
+                        </p>
+                        <button onclick="showRegistrationModal()" class="btn-gold px-8 py-4 rounded-xl text-lg shadow-lg hover:shadow-xl transition">
+                            <i class="fas fa-user-plus ml-2"></i> تسجيل طالب جديد
+                        </button>
+                    </div>
+                </div>
+            </div>
+            <div class="hero-slide" style="background: linear-gradient(135deg, #8e44ad 0%, #9b59b6 100%);">
+                <div class="absolute inset-0 flex items-center justify-center">
+                    <div class="container mx-auto px-6 text-center">
+                        <h1 class="text-5xl md:text-6xl font-bold mb-6 leading-tight">
+                            تعليم <span class="text-yellow-300">مبتكر</span><br>
+                            و<span class="text-yellow-300">تقنية</span> متطورة
+                        </h1>
+                        <p class="text-xl text-purple-100 mb-8 max-w-2xl mx-auto">
+                            فصول ذكية، معامل حاسوب متطورة، ونظام إلكتروني متكامل للمتابعة
+                        </p>
+                        <button onclick="scrollToSection('news')" class="bg-white/20 hover:bg-white/30 px-8 py-4 rounded-xl text-lg transition backdrop-blur">
+                            <i class="fas fa-newspaper ml-2"></i> آخر الأخبار
+                        </button>
+                    </div>
+                </div>
+            </div>
+            <div class="hero-slide" style="background: linear-gradient(135deg, #27ae60 0%, #2ecc71 100%);">
+                <div class="absolute inset-0 flex items-center justify-center">
+                    <div class="container mx-auto px-6 text-center">
+                        <h1 class="text-5xl md:text-6xl font-bold mb-6 leading-tight">
+                            أنشطة <span class="text-yellow-300">متنوعة</span><br>
+                            و<span class="text-yellow-300">مواهب</span> متألقة
+                        </h1>
+                        <p class="text-xl text-green-100 mb-8 max-w-2xl mx-auto">
+                            برامج رياضية، ثقافية، وفنية لتنمية مواهب الطلاب والطالبات
+                        </p>
+                        <button onclick="scrollToSection('activities')" class="bg-white/20 hover:bg-white/30 px-8 py-4 rounded-xl text-lg transition backdrop-blur">
+                            <i class="fas fa-images ml-2"></i> معرض النشاطات
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="absolute bottom-6 left-1/2 transform -translate-x-1/2 flex gap-2 z-10">
+            <button onclick="setSlide(0)" class="w-3 h-3 rounded-full bg-white/50 hover:bg-white transition slide-dot active"></button>
+            <button onclick="setSlide(1)" class="w-3 h-3 rounded-full bg-white/50 hover:bg-white transition slide-dot"></button>
+            <button onclick="setSlide(2)" class="w-3 h-3 rounded-full bg-white/50 hover:bg-white transition slide-dot"></button>
+        </div>
+    </section>
+
+    <!-- Stats Bar -->
+    <section class="bg-white py-8 shadow-lg relative z-10 -mt-4 mx-4 md:mx-12 rounded-2xl">
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-4 px-6">
+            <div class="text-center">
+                <div class="text-3xl font-bold text-blue-600" id="vStatStudents">0</div>
+                <div class="text-sm text-gray-500">طالب وطالبة</div>
+            </div>
+            <div class="text-center">
+                <div class="text-3xl font-bold text-green-600" id="vStatTeachers">0</div>
+                <div class="text-sm text-gray-500">مدرس ومدرسة</div>
+            </div>
+            <div class="text-center">
+                <div class="text-3xl font-bold text-purple-600" id="vStatClasses">0</div>
+                <div class="text-sm text-gray-500">فصل دراسي</div>
+            </div>
+            <div class="text-center">
+                <div class="text-3xl font-bold text-yellow-600" id="vStatActivities">0</div>
+                <div class="text-sm text-gray-500">نشاط هذا العام</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- News Section -->
+    <section id="news" class="py-20 bg-gray-50">
+        <div class="container mx-auto px-6">
+            <div class="text-center mb-12">
+                <h2 class="text-4xl font-bold text-gray-800 mb-4">آخر الأخبار والإعلانات</h2>
+                <div class="w-24 h-1 gradient-gold mx-auto rounded-full"></div>
+            </div>
+            <div id="visitorNewsGrid" class="grid md:grid-cols-3 gap-6">
+                <!-- Dynamic news -->
+            </div>
+            <div class="text-center mt-8">
+                <button onclick="showAllNews()" class="btn-primary text-white px-8 py-3 rounded-xl font-semibold shadow-lg hover:shadow-xl transition">
+                    <i class="fas fa-newspaper ml-2"></i> جميع الأخبار
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- Activities Gallery -->
+    <section id="activities" class="py-20 bg-white">
+        <div class="container mx-auto px-6">
+            <div class="text-center mb-12">
+                <h2 class="text-4xl font-bold text-gray-800 mb-4">معرض النشاطات</h2>
+                <div class="w-24 h-1 gradient-gold mx-auto rounded-full"></div>
+            </div>
+            <div id="visitorGalleryGrid" class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                <!-- Dynamic gallery -->
+            </div>
+            <div class="text-center mt-8">
+                <button onclick="showAllGallery()" class="btn-primary text-white px-8 py-3 rounded-xl font-semibold shadow-lg hover:shadow-xl transition">
+                    <i class="fas fa-images ml-2"></i> المزيد من الصور
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- Videos Section -->
+    <section class="py-20 bg-gray-50">
+        <div class="container mx-auto px-6">
+            <div class="text-center mb-12">
+                <h2 class="text-4xl font-bold text-gray-800 mb-4">فيديوهات المدرسة</h2>
+                <div class="w-24 h-1 gradient-gold mx-auto rounded-full"></div>
+            </div>
+            <div id="visitorVideosGrid" class="grid md:grid-cols-3 gap-6">
+                <!-- Dynamic videos -->
+            </div>
+        </div>
+    </section>
+
+    <!-- Features Section -->
+    <section class="py-20 bg-white">
+        <div class="container mx-auto px-6">
+            <div class="text-center mb-16">
+                <h2 class="text-4xl font-bold text-gray-800 mb-4">لماذا مدارس الامتياز؟</h2>
+                <div class="w-24 h-1 gradient-gold mx-auto rounded-full"></div>
+            </div>
+            <div class="grid md:grid-cols-3 gap-8">
+                <div class="card-hover bg-gray-50 rounded-2xl p-8 text-center border border-gray-100">
+                    <div class="w-16 h-16 gradient-primary rounded-2xl flex items-center justify-center mx-auto mb-6">
+                        <i class="fas fa-chalkboard-teacher text-2xl text-white"></i>
+                    </div>
+                    <h3 class="text-xl font-bold text-gray-800 mb-3">كادر تعليمي متميز</h3>
+                    <p class="text-gray-600">نخبة من المعلمين والمعلمات ذوي الخبرة والكفاءة العالية في التدريس</p>
+                </div>
+                <div class="card-hover bg-gray-50 rounded-2xl p-8 text-center border border-gray-100">
+                    <div class="w-16 h-16 gradient-success rounded-2xl flex items-center justify-center mx-auto mb-6">
+                        <i class="fas fa-laptop-code text-2xl text-white"></i>
+                    </div>
+                    <h3 class="text-xl font-bold text-gray-800 mb-3">تقنية حديثة</h3>
+                    <p class="text-gray-600">فصول ذكية، معامل حاسوب متطورة، ونظام إلكتروني متكامل للمتابعة</p>
+                </div>
+                <div class="card-hover bg-gray-50 rounded-2xl p-8 text-center border border-gray-100">
+                    <div class="w-16 h-16 gradient-danger rounded-2xl flex items-center justify-center mx-auto mb-6">
+                        <i class="fas fa-running text-2xl text-white"></i>
+                    </div>
+                    <h3 class="text-xl font-bold text-gray-800 mb-3">أنشطة متنوعة</h3>
+                    <p class="text-gray-600">برامج رياضية، ثقافية، وفنية لتنمية مواهب الطلاب والطالبات</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Levels Section -->
+    <section class="py-20 bg-gray-50">
+        <div class="container mx-auto px-6">
+            <div class="text-center mb-16">
+                <h2 class="text-4xl font-bold text-gray-800 mb-4">المراحل الدراسية</h2>
+                <div class="w-24 h-1 gradient-gold mx-auto rounded-full"></div>
+            </div>
+            <div class="grid md:grid-cols-3 gap-6">
+                <div class="bg-white rounded-2xl overflow-hidden shadow-lg card-hover">
+                    <div class="h-2 gradient-primary"></div>
+                    <div class="p-8">
+                        <div class="w-14 h-14 bg-blue-100 rounded-xl flex items-center justify-center mb-4">
+                            <i class="fas fa-child text-2xl text-blue-600"></i>
+                        </div>
+                        <h3 class="text-2xl font-bold text-gray-800 mb-2">المرحلة الابتدائية</h3>
+                        <p class="text-gray-500 mb-4">الصف الأول حتى السادس الابتدائي</p>
+                        <ul class="space-y-2 text-gray-600">
+                            <li><i class="fas fa-check text-green-500 ml-2"></i> أساسيات التعليم</li>
+                            <li><i class="fas fa-check text-green-500 ml-2"></i> تنمية المهارات</li>
+                            <li><i class="fas fa-check text-green-500 ml-2"></i> أنشطة ترفيهية</li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="bg-white rounded-2xl overflow-hidden shadow-lg card-hover">
+                    <div class="h-2 gradient-success"></div>
+                    <div class="p-8">
+                        <div class="w-14 h-14 bg-green-100 rounded-xl flex items-center justify-center mb-4">
+                            <i class="fas fa-book-reader text-2xl text-green-600"></i>
+                        </div>
+                        <h3 class="text-2xl font-bold text-gray-800 mb-2">المرحلة المتوسطة</h3>
+                        <p class="text-gray-500 mb-4">الصف الأول حتى الثالث متوسط</p>
+                        <ul class="space-y-2 text-gray-600">
+                            <li><i class="fas fa-check text-green-500 ml-2"></i> تعليم متقدم</li>
+                            <li><i class="fas fa-check text-green-500 ml-2"></i> معامل علوم</li>
+                            <li><i class="fas fa-check text-green-500 ml-2"></i> مسابقات علمية</li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="bg-white rounded-2xl overflow-hidden shadow-lg card-hover">
+                    <div class="h-2 gradient-gold"></div>
+                    <div class="p-8">
+                        <div class="w-14 h-14 bg-yellow-100 rounded-xl flex items-center justify-center mb-4">
+                            <i class="fas fa-university text-2xl text-yellow-600"></i>
+                        </div>
+                        <h3 class="text-2xl font-bold text-gray-800 mb-2">المرحلة الثانوية</h3>
+                        <p class="text-gray-500 mb-4">الصف الأول حتى الثالث ثانوي</p>
+                        <ul class="space-y-2 text-gray-600">
+                            <li><i class="fas fa-check text-green-500 ml-2"></i> تحضير جامعي</li>
+                            <li><i class="fas fa-check text-green-500 ml-2"></i> توجيه مهني</li>
+                            <li><i class="fas fa-check text-green-500 ml-2"></i> برامج القبول</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="gradient-primary text-white py-12">
+        <div class="container mx-auto px-6">
+            <div class="grid md:grid-cols-4 gap-8">
+                <div>
+                    <div class="flex items-center gap-3 mb-4">
+                        <div class="w-10 h-10 gradient-gold rounded-lg flex items-center justify-center">
+                            <i class="fas fa-graduation-cap"></i>
+                        </div>
+                        <div>
+                            <h3 class="font-bold">مدارس الامتياز</h3>
+                            <p class="text-xs text-blue-200">الأهلية النموذجية</p>
+                        </div>
+                    </div>
+                    <p class="text-blue-100 text-sm">ننشئ جيلاً متميزاً لمستقبل واعد منذ عام 2005</p>
+                </div>
+                <div>
+                    <h4 class="font-bold mb-4">روابط سريعة</h4>
+                    <ul class="space-y-2 text-blue-100 text-sm">
+                        <li><a href="#" onclick="scrollToSection('news')" class="hover:text-white transition">الأخبار</a></li>
+                        <li><a href="#" onclick="scrollToSection('activities')" class="hover:text-white transition">النشاطات</a></li>
+                        <li><a href="#" class="hover:text-white transition">عن المدرسة</a></li>
+                        <li><a href="#" class="hover:text-white transition">القبول والتسجيل</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="font-bold mb-4">تواصل معنا</h4>
+                    <ul class="space-y-2 text-blue-100 text-sm">
+                        <li><i class="fas fa-phone ml-2"></i> 0500-000-000</li>
+                        <li><i class="fas fa-envelope ml-2"></i> info@alimtiaz.edu</li>
+                        <li><i class="fas fa-map-marker-alt ml-2"></i> الرياض، المملكة العربية السعودية</li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="font-bold mb-4">ساعات العمل</h4>
+                    <ul class="space-y-2 text-blue-100 text-sm">
+                        <li>الأحد - الخميس: 7:00 ص - 2:00 م</li>
+                        <li>الجمعة - السبت: مغلق</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="border-t border-white/10 mt-8 pt-8 text-center text-blue-200 text-sm">
+                © 2026 مدارس الامتياز الأهلية النموذجية. جميع الحقوق محفوظة.
+            </div>
+        </div>
+    </footer>
 </div>
 
-<div class="panel" id="activities-panel">
-<div class="panel-header"><h2>🎯 النشاطات والفعاليات</h2><div class="activity-filters"><button class="filter-btn active">الكل</button><button class="filter-btn">رياضية</button><button class="filter-btn">ثقافية</button><button class="filter-btn">علمية</button><button class="filter-btn">فنية</button></div></div>
-<div class="activities-grid">
-<div class="activity-card"><div class="activity-image">🏃‍♂️</div><div class="activity-badge sport">رياضي</div><div class="activity-content"><h3>اليوم الرياضي السنوي</h3><p>فعاليات رياضية متنوعة تشمل سباقات الجري وكرة القدم والكرة الطائرة...</p><div class="activity-meta"><span>📅 20 يوليو 2026</span><span>👥 120 مشارك</span></div><div class="activity-gallery"><div class="gallery-thumb">📸</div><div class="gallery-thumb">📸</div><div class="gallery-thumb">📸</div><div class="gallery-more">+12</div></div></div></div>
-<div class="activity-card"><div class="activity-image">🔬</div><div class="activity-badge science">علمي</div><div class="activity-content"><h3>معرض العلوم والابتكار</h3><p>عرض مشاريع الطلاب العلمية والابتكارات في مجالات العلوم المختلفة...</p><div class="activity-meta"><span>📅 15 يوليو 2026</span><span>👥 85 مشارك</span></div><div class="activity-gallery"><div class="gallery-thumb">📸</div><div class="gallery-thumb">📸</div><div class="gallery-more">+8</div></div></div></div>
-<div class="activity-card"><div class="activity-image">🎨</div><div class="activity-badge art">فني</div><div class="activity-content"><h3>معرض الفنون التشكيلية</h3><p>عرض أعمال الطلاب في الرسم والخط العربي والفنون التشكيلية...</p><div class="activity-meta"><span>📅 10 يوليو 2026</span><span>👥 60 مشارك</span></div><div class="activity-gallery"><div class="gallery-thumb">📸</div><div class="gallery-thumb">📸</div><div class="gallery-thumb">📸</div><div class="gallery-thumb">📸</div><div class="gallery-more">+20</div></div></div></div>
-<div class="activity-card"><div class="activity-image">📚</div><div class="activity-badge culture">ثقافي</div><div class="activity-content"><h3>مسابقة حفظ القرآن الكريم</h3><p>مسابقة سنوية لحفظ وتجويد القرآن الكريم بمشاركة جميع المراحل...</p><div class="activity-meta"><span>📅 5 يوليو 2026</span><span>👥 200 مشارك</span></div><div class="activity-gallery"><div class="gallery-thumb">📸</div><div class="gallery-thumb">📸</div><div class="gallery-more">+15</div></div></div></div>
-</div>
-<div class="upcoming-section">
-<h3>📅 النشاطات القادمة</h3>
-<div class="upcoming-list">
-<div class="upcoming-item"><div class="upcoming-date"><div class="ud-day">25</div><div class="ud-month">يوليو</div></div><div class="upcoming-info"><h4>رحلة تعليمية إلى المتحف الوطني</h4><p>رحلة للصفوف العليا لزيارة المتحف الوطني والتعرف على تاريخ المملكة</p><span class="upcoming-type">🚌 رحلة</span></div></div>
-<div class="upcoming-item"><div class="upcoming-date"><div class="ud-day">28</div><div class="ud-month">يوليو</div></div><div class="upcoming-info"><h4>حفل تكريم المتفوقين</h4><p>حفل تكريم الطلاب المتفوقين في الفصل الدراسي الحالي</p><span class="upcoming-type">🏆 تكريم</span></div></div>
-</div>
-</div>
+<!-- ==================== MODALS ==================== -->
+<div id="modalOverlay" class="hidden fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4 modal">
+    <div id="modalContent" class="bg-white rounded-2xl shadow-2xl w-full max-w-3xl max-h-[90vh] overflow-y-auto"></div>
 </div>
 
-<div class="modal-overlay" id="uploadModal">
-<div class="modal">
-<div class="modal-header"><h3>⬆️ رفع محتوى جديد</h3><button class="modal-close" onclick="closeModal()">✕</button></div>
-<div class="modal-body">
-<div class="upload-zone" onclick="this.querySelector('input').click()"><div class="upload-zone-icon">📁</div><p>اسحب الملفات هنا أو انقر للاختيار</p><input type="file" multiple accept="image/*,video/*,.pdf,.doc,.docx"></div>
-<div class="form-group"><label>عنوان المحتوى</label><input type="text" placeholder="أدخل العنوان..."></div>
-<div class="form-group"><label>الوصف</label><textarea placeholder="أدخل وصفاً للمحتوى..."></textarea></div>
-<div class="form-group"><label>التصنيف</label><select><option>أخبار</option><option>نشاط</option><option>صور</option><option>مستند</option></select></div>
+<!-- Video Player Modal -->
+<div id="videoModal" class="hidden fixed inset-0 bg-black/80 z-50 flex items-center justify-center p-4">
+    <div class="bg-black rounded-2xl w-full max-w-4xl overflow-hidden">
+        <div class="flex justify-between items-center p-4 bg-gray-900">
+            <h3 id="videoModalTitle" class="text-white font-bold"></h3>
+            <button onclick="closeVideoModal()" class="text-white hover:text-gray-300 text-xl">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+        <div class="aspect-video bg-black flex items-center justify-center" id="videoContainer">
+            <p class="text-white text-lg">معاينة الفيديو</p>
+        </div>
+    </div>
 </div>
-<div class="modal-footer"><button class="btn btn-secondary" onclick="closeModal()">إلغاء</button><button class="btn btn-primary" onclick="closeModal()">رفع</button></div>
-</div>
-</div>
-</div>
+
+<!-- Toast Container -->
+<div id="toastContainer" class="fixed top-4 left-4 z-50 space-y-2"></div>
 
 <script>
-function switchTab(t){document.querySelectorAll('.nav-tab').forEach(e=>e.classList.remove('active'));document.querySelectorAll('.panel').forEach(e=>e.classList.remove('active'));document.querySelector('.nav-tab[data-tab="'+t+'"]').classList.add('active');document.getElementById(t+'-panel').classList.add('active')}
-function openUploadModal(){document.getElementById('uploadModal').classList.add('active')}
-function closeModal(){document.getElementById('uploadModal').classList.remove('active')}
+// ==================== DATA STORE ====================
+const DataStore = {
+    students: [],
+    teachers: [],
+    parents: [],
+    classes: [],
+    subjects: [],
+    grades: [],
+    homeworks: [],
+    notes: [],
+    fees: [],
+    attendance: [],
+    notifications: [],
+    news: [],
+    gallery: [],
+    videos: [],
+    currentUser: null,
+    userType: null,
 
-// ========== نظام الرفع الحقيقي ==========
-document.addEventListener('DOMContentLoaded', function() {
-    const uploadZone = document.querySelector('.upload-zone');
-    const fileInput = document.querySelector('.upload-zone input[type="file"]');
-    
-    // سحب وإفلات
-    uploadZone.addEventListener('dragover', (e) => {
-        e.preventDefault();
-        uploadZone.style.borderColor = '#159895';
-        uploadZone.style.background = '#f0fdfa';
-    });
-    
-    uploadZone.addEventListener('dragleave', () => {
-        uploadZone.style.borderColor = '#cbd5e1';
-        uploadZone.style.background = 'transparent';
-    });
-    
-    uploadZone.addEventListener('drop', (e) => {
-        e.preventDefault();
-        uploadZone.style.borderColor = '#cbd5e1';
-        uploadZone.style.background = 'transparent';
-        const files = e.dataTransfer.files;
-        if (files.length > 0) uploadFiles(files);
-    });
-    
-    fileInput.addEventListener('change', function() {
-        if (this.files.length > 0) uploadFiles(this.files);
-    });
-});
+    init() {
+        const data = localStorage.getItem('schoolData');
+        if (data) {
+            const parsed = JSON.parse(data);
+            Object.assign(this, parsed);
+        } else {
+            this.seedData();
+        }
+        this.save();
+    },
 
-function uploadFiles(files) {
-    const modalBody = document.querySelector('.modal-body');
-    const progressDiv = document.createElement('div');
-    progressDiv.innerHTML = '<div style="margin-top:15px;padding:10px;background:#f0fdfa;border-radius:8px;"><p>⏳ جاري الرفع...</p><div style="width:100%;height:8px;background:#e2e8f0;border-radius:4px;overflow:hidden;"><div id="progressBar" style="width:0%;height:100%;background:linear-gradient(90deg,#159895,#1a5f7a);transition:width 0.3s;"></div></div></div>';
-    modalBody.appendChild(progressDiv);
+    save() {
+        const { currentUser, userType, ...dataToSave } = this;
+        localStorage.setItem('schoolData', JSON.stringify(dataToSave));
+    },
+
+    seedData() {
+        // Seed Teachers
+        this.teachers = [
+            { id: 1, name: 'أحمد محمد العلي', subject: 'الرياضيات', phone: '0500111111', email: 'ahmed@school.com', password: '123456', gender: 'male' },
+            { id: 2, name: 'فاطمة عبدالله', subject: 'اللغة العربية', phone: '0500222222', email: 'fatima@school.com', password: '123456', gender: 'female' },
+            { id: 3, name: 'خالد سعد', subject: 'العلوم', phone: '0500333333', email: 'khaled@school.com', password: '123456', gender: 'male' },
+            { id: 4, name: 'نورة Ibrahim', subject: 'اللغة الإنجليزية', phone: '0500444444', email: 'noura@school.com', password: '123456', gender: 'female' },
+            { id: 5, name: 'عبدالرحمن فهد', subject: 'الفيزياء', phone: '0500555555', email: 'abdurahman@school.com', password: '123456', gender: 'male' }
+        ];
+
+        // Seed Classes
+        this.classes = [
+            { id: 1, name: 'أول ابتدائي أ', level: 'ابتدائي', grade: 1, section: 'أ', gender: 'boys', teacherId: 1 },
+            { id: 2, name: 'أول ابتدائي ب', level: 'ابتدائي', grade: 1, section: 'ب', gender: 'girls', teacherId: 2 },
+            { id: 3, name: 'ثاني ابتدائي أ', level: 'ابتدائي', grade: 2, section: 'أ', gender: 'boys', teacherId: 1 },
+            { id: 4, name: 'ثالث متوسط أ', level: 'متوسط', grade: 8, section: 'أ', gender: 'boys', teacherId: 3 },
+            { id: 5, name: 'ثالث ثانوي أ', level: 'ثانوي', grade: 12, section: 'أ', gender: 'boys', teacherId: 5 },
+            { id: 6, name: 'ثالث ثانوي ب', level: 'ثانوي', grade: 12, section: 'ب', gender: 'girls', teacherId: 4 }
+        ];
+
+        // Seed Students
+        this.students = [
+            { id: 1, name: 'محمد أحمد', classId: 1, gender: 'male', parentPhone: '0501111111', parentName: 'أحمد محمد', birthDate: '2018-01-15', joinDate: '2024-09-01', status: 'active' },
+            { id: 2, name: 'سارة خالد', classId: 2, gender: 'female', parentPhone: '0502222222', parentName: 'خالد عبدالله', birthDate: '2017-05-20', joinDate: '2024-09-01', status: 'active' },
+            { id: 3, name: 'عبدالله فهد', classId: 4, gender: 'male', parentPhone: '0503333333', parentName: 'فهد سعد', birthDate: '2011-03-10', joinDate: '2023-09-01', status: 'active' },
+            { id: 4, name: 'نورة أحمد', classId: 6, gender: 'female', parentPhone: '0504444444', parentName: 'أحمد Ibrahim', birthDate: '2008-08-25', joinDate: '2021-09-01', status: 'active' },
+            { id: 5, name: 'خالد سعد', classId: 5, gender: 'male', parentPhone: '0505555555', parentName: 'سعد عبدالرحمن', birthDate: '2007-11-30', joinDate: '2020-09-01', status: 'active' }
+        ];
+
+        // Seed Parents
+        this.parents = [
+            { id: 1, name: 'أحمد محمد', phone: '0501111111', email: 'ahmed.parent@email.com', password: '123456', childrenIds: [1] },
+            { id: 2, name: 'خالد عبدالله', phone: '0502222222', email: 'khaled.parent@email.com', password: '123456', childrenIds: [2] },
+            { id: 3, name: 'فهد سعد', phone: '0503333333', email: 'fahd.parent@email.com', password: '123456', childrenIds: [3] },
+            { id: 4, name: 'أحمد Ibrahim', phone: '0504444444', email: 'ahmed2.parent@email.com', password: '123456', childrenIds: [4] },
+            { id: 5, name: 'سعد عبدالرحمن', phone: '0505555555', email: 'saad.parent@email.com', password: '123456', childrenIds: [5] }
+        ];
+
+        // Seed Subjects
+        this.subjects = [
+            { id: 1, name: 'الرياضيات', level: 'all' },
+            { id: 2, name: 'اللغة العربية', level: 'all' },
+            { id: 3, name: 'العلوم', level: 'all' },
+            { id: 4, name: 'اللغة الإنجليزية', level: 'all' },
+            { id: 5, name: 'الفيزياء', level: 'ثانوي' },
+            { id: 6, name: 'الكيمياء', level: 'ثانوي' },
+            { id: 7, name: 'الأحياء', level: 'ثانوي' },
+            { id: 8, name: 'التربية الإسلامية', level: 'all' },
+            { id: 9, name: 'التاريخ', level: 'all' },
+            { id: 10, name: 'الجغرافيا', level: 'all' }
+        ];
+
+        // Seed Grades
+        this.grades = [
+            { id: 1, studentId: 1, subjectId: 1, score: 95, maxScore: 100, type: 'اختبار', date: '2026-06-15', semester: 'الفصل الدراسي الأول' },
+            { id: 2, studentId: 1, subjectId: 2, score: 88, maxScore: 100, type: 'واجب', date: '2026-06-10', semester: 'الفصل الدراسي الأول' },
+            { id: 3, studentId: 2, subjectId: 2, score: 92, maxScore: 100, type: 'اختبار', date: '2026-06-15', semester: 'الفصل الدراسي الأول' },
+            { id: 4, studentId: 3, subjectId: 3, score: 85, maxScore: 100, type: 'مشروع', date: '2026-06-12', semester: 'الفصل الدراسي الأول' },
+            { id: 5, studentId: 4, subjectId: 4, score: 90, maxScore: 100, type: 'اختبار', date: '2026-06-15', semester: 'الفصل الدراسي الأول' }
+        ];
+
+        // Seed Homeworks
+        this.homeworks = [
+            { id: 1, classId: 1, subjectId: 1, title: 'حل تمارين الضرب', description: 'حل صفحة 25-27 من الكتاب', dueDate: '2026-07-15', status: 'active' },
+            { id: 2, classId: 2, subjectId: 2, title: 'حفظ قصيدة', description: 'حفظ قصيدة البردة', dueDate: '2026-07-16', status: 'active' },
+            { id: 3, classId: 4, subjectId: 3, title: 'تقرير علمي', description: 'كتابة تقرير عن دورة الماء', dueDate: '2026-07-18', status: 'active' }
+        ];
+
+        // Seed Notes
+        this.notes = [
+            { id: 1, studentId: 1, teacherId: 1, content: 'طالب مجتهد ومتفوق في الرياضيات', type: 'positive', date: '2026-07-10' },
+            { id: 2, studentId: 2, teacherId: 2, content: 'تحتاج لمزيد من التركيز في الحصص', type: 'warning', date: '2026-07-08' },
+            { id: 3, studentId: 3, teacherId: 3, content: 'مشاركة ممتازة في المختبر', type: 'positive', date: '2026-07-12' }
+        ];
+
+        // Seed Fees
+        this.fees = [
+            { id: 1, studentId: 1, amount: 2500, month: 'سبتمبر', year: 2025, status: 'paid', paidDate: '2025-09-05' },
+            { id: 2, studentId: 1, amount: 2500, month: 'أكتوبر', year: 2025, status: 'paid', paidDate: '2025-10-03' },
+            { id: 3, studentId: 1, amount: 2500, month: 'نوفمبر', year: 2025, status: 'unpaid', paidDate: null },
+            { id: 4, studentId: 2, amount: 2500, month: 'سبتمبر', year: 2025, status: 'paid', paidDate: '2025-09-01' },
+            { id: 5, studentId: 3, amount: 3000, month: 'سبتمبر', year: 2025, status: 'paid', paidDate: '2025-09-10' }
+        ];
+
+        // Seed Attendance
+        this.attendance = [
+            { id: 1, studentId: 1, date: '2026-07-12', status: 'present' },
+            { id: 2, studentId: 2, date: '2026-07-12', status: 'present' },
+            { id: 3, studentId: 3, date: '2026-07-12', status: 'absent' },
+            { id: 4, studentId: 4, date: '2026-07-12', status: 'present' },
+            { id: 5, studentId: 5, date: '2026-07-12', status: 'present' }
+        ];
+
+        // Seed News
+        this.news = [
+            { 
+                id: 1, 
+                title: 'افتتاح الفصل الدراسي الثاني', 
+                content: 'تم بحمد الله افتتاح الفصل الدراسي الثاني للعام الدراسي 2025-2026، حيث تم استقبال الطلاب والطالبات في أجواء مفعمة بالحماس والتفاؤل. تمنياتنا للجميع بفصل دراسي موفق ومثمر.', 
+                image: 'https://images.unsplash.com/photo-1523050854058-8df90110c9f1?w=800&q=80',
+                category: 'عام',
+                date: '2026-01-15',
+                author: 'إدارة المدرسة',
+                featured: true
+            },
+            { 
+                id: 2, 
+                title: 'فوز فريق الروبوتات بالمركز الأول', 
+                content: 'حقق فريق الروبوتات بالمدرسة المركز الأول في مسابقة الروبوتات الوطنية، حيث تميز الفريق بابتكار روبوت ذكي لمساعدة ذوي الاحتياجات الخاصة. نبارك للفريق هذا الإنجاز المتميز.', 
+                image: 'https://images.unsplash.com/photo-1485827404703-89b55fcc595e?w=800&q=80',
+                category: 'إنجاز',
+                date: '2026-02-20',
+                author: 'قسم الأنشطة',
+                featured: true
+            },
+            { 
+                id: 3, 
+                title: 'زيارة وفد تربوي من بريطانيا', 
+                content: 'استقبلت المدرسة وفداً تربوياً من المملكة المتحدة ضمن برنامج التبادل الثقافي والتعليمي. تضمنت الزيارة جولات في المرافق التعليمية وورش عمل مشتركة.', 
+                image: 'https://images.unsplash.com/photo-1524178232363-1fb2b075b655?w=800&q=80',
+                category: 'زيارات',
+                date: '2026-03-10',
+                author: 'إدارة المدرسة',
+                featured: false
+            },
+            { 
+                id: 4, 
+                title: 'حفل تخرج الدفعة العشرين', 
+                content: 'أقامت المدرسة حفل تخرج الدفعة العشرين من طلاب الثانوية، بحضور أولياء الأمور والمعلمين. تم تكريم المتفوقين وتسليم الشهادات في أجواء بهيجة.', 
+                image: 'https://images.unsplash.com/photo-1523580494863-6f3031224c94?w=800&q=80',
+                category: 'تخرج',
+                date: '2026-05-25',
+                author: 'قسم الأنشطة',
+                featured: true
+            },
+            { 
+                id: 5, 
+                title: 'برنامج التوعية الصحية', 
+                content: 'نفذت المدرسة برنامج التوعية الصحية بالتعاون مع وزارة الصحة، تضمن محاضرات وورش عمل حول الصحة النفسية والبدنية للطلاب.', 
+                image: 'https://images.unsplash.com/photo-1576091160399-112ba8d25d1d?w=800&q=80',
+                category: 'صحة',
+                date: '2026-06-05',
+                author: 'المرشد الصحي',
+                featured: false
+            }
+        ];
+
+        // Seed Gallery
+        this.gallery = [
+            { id: 1, title: 'يوم الرياضة الوطني', image: 'https://images.unsplash.com/photo-1461896836934- voices-0f0c7c909f0b?w=600&q=80', category: 'رياضة', date: '2026-02-15', description: 'مشاركة الطلاب في فعاليات يوم الرياضة الوطني' },
+            { id: 2, title: 'معرض العلوم السنوي', image: 'https://images.unsplash.com/photo-1532094349884-543bc11b234d?w=600&q=80', category: 'علوم', date: '2026-03-20', description: 'عرض مشاريع الطلاب في معرض العلوم' },
+            { id: 3, title: 'رحلة المدرسة', image: 'https://images.unsplash.com/photo-1503676260728-1c00da094a0b?w=600&q=80', category: 'رحلات', date: '2026-04-10', description: 'رحلة ترفيهية تعليمية للطلاب' },
+            { id: 4, title: 'مسابقة الخط العربي', image: 'https://images.unsplash.com/photo-1513364776144-60967b0f800f?w=600&q=80', category: 'فنون', date: '2026-05-05', description: 'مسابقة الخط العربي للطلاب الموهوبين' },
+            { id: 5, title: 'يوم المهنة', image: 'https://images.unsplash.com/photo-1454165804606-c3d57bc86b40?w=600&q=80', category: 'مهني', date: '2026-05-20', description: 'يوم توعية مهنية للطلاب الثانويين' },
+            { id: 6, title: 'حفل اليوم الوطني', image: 'https://images.unsplash.com/photo-1511632765486-a01980e01a18?w=600&q=80', category: 'وطني', date: '2025-09-23', description: 'احتفال المدرسة باليوم الوطني' },
+            { id: 7, title: 'ورشة البرمجة', image: 'https://images.unsplash.com/photo-1516321318423-f06f85e504b3?w=600&q=80', category: 'تقنية', date: '2026-01-30', description: 'ورشة برمجة للطلاب المتميزين' },
+            { id: 8, title: 'مهرجان القراءة', image: 'https://images.unsplash.com/photo-1456513080510-7bf3a84b82f8?w=600&q=80', category: 'ثقافي', date: '2026-02-28', description: 'مهرجان القراءة السنوي للمدرسة' }
+        ];
+
+        // Seed Videos
+        this.videos = [
+            { id: 1, title: 'فيديو تعريفي بالمدرسة', description: 'جولة مصورة داخل مرافق مدارس الامتياز الأهلية النموذجية', thumbnail: 'https://images.unsplash.com/photo-1523050854058-8df90110c9f1?w=600&q=80', url: '#', duration: '3:45', date: '2026-01-01' },
+            { id: 2, title: 'حفل تخرج 2026', description: 'لقطات من حفل تخرج الدفعة العشرين للمدرسة', thumbnail: 'https://images.unsplash.com/photo-1523580494863-6f3031224c94?w=600&q=80', url: '#', duration: '5:20', date: '2026-05-25' },
+            { id: 3, title: 'يوم مفتوح للأهالي', description: 'تغطية يوم مفتوح لأولياء الأمور للاطلاع على سير العملية التعليمية', thumbnail: 'https://images.unsplash.com/photo-1524178232363-1fb2b075b655?w=600&q=80', url: '#', duration: '4:15', date: '2026-03-15' },
+            { id: 4, title: 'مسابقة الروبوتات', description: 'تغطية مشاركة فريق الروبوتات في المسابقة الوطنية', thumbnail: 'https://images.unsplash.com/photo-1485827404703-89b55fcc595e?w=600&q=80', url: '#', duration: '2:30', date: '2026-02-20' }
+        ];
+
+        // Seed Notifications
+        this.notifications = [
+            { id: 1, title: 'بدء الفصل الدراسي الثاني', message: 'نود إعلامكم ببدء الفصل الدراسي الثاني يوم الأحد القادم', date: '2026-01-15', type: 'general', read: false },
+            { id: 2, title: 'اجتماع أولياء الأمور', message: 'سيقام اجتماع أولياء الأمور يوم الخميس الساعة 6 مساءً', date: '2026-01-20', type: 'meeting', read: false }
+        ];
+    },
+
+    getNextId(array) {
+        return array.length > 0 ? Math.max(...array.map(i => i.id)) + 1 : 1;
+    }
+};
+
+// ==================== UI HELPERS ====================
+function showToast(message, type = 'success') {
+    const container = document.getElementById('toastContainer');
+    const colors = {
+        success: 'bg-green-500',
+        error: 'bg-red-500',
+        warning: 'bg-yellow-500',
+        info: 'bg-blue-500'
+    };
     
-    const progressBar = document.getElementById('progressBar');
-    let uploaded = 0;
+    const toast = document.createElement('div');
+    toast.className = `${colors[type]} text-white px-6 py-3 rounded-xl shadow-lg flex items-center gap-2 notification`;
+    toast.innerHTML = `
+        <i class="fas fa-${type === 'success' ? 'check-circle' : type === 'error' ? 'times-circle' : type === 'warning' ? 'exclamation-triangle' : 'info-circle'}"></i>
+        <span>${message}</span>
+    `;
     
-    Array.from(files).forEach((file, index) => {
-        const formData = new FormData();
-        formData.append('file', file);
-        
-        const xhr = new XMLHttpRequest();
-        
-        xhr.upload.addEventListener('progress', (e) => {
-            if (e.lengthComputable) {
-                const percent = (e.loaded / e.total) * 100;
-                progressBar.style.width = percent + '%';
-            }
-        });
-        
-        xhr.addEventListener('load', function() {
-            uploaded++;
-            const response = JSON.parse(xhr.responseText);
-            
-            if (response.success) {
-                // إضافة الملف للجدول
-                addFileToTable(response.name, response.file, 'منشور');
-            }
-            
-            if (uploaded === files.length) {
-                progressDiv.innerHTML = '<div style="margin-top:15px;padding:10px;background:#d1fae5;border-radius:8px;color:#065f46;">✅ تم رفع ' + uploaded + ' ملف بنجاح!</div>';
-                setTimeout(() => {
-                    closeModal();
-                    progressDiv.remove();
-                }, 2000);
-            }
-        });
-        
-        xhr.addEventListener('error', () => {
-            progressDiv.innerHTML = '<div style="margin-top:15px;padding:10px;background:#fee2e2;border-radius:8px;color:#991b1b;">❌ فشل في رفع الملف</div>';
-        });
-        
-        xhr.open('POST', 'upload.php');
-        xhr.send(formData);
+    container.appendChild(toast);
+    setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateX(100%)';
+        toast.style.transition = 'all 0.5s';
+        setTimeout(() => toast.remove(), 500);
+    }, 3000);
+}
+
+function openModal(content) {
+    document.getElementById('modalContent').innerHTML = content;
+    document.getElementById('modalOverlay').classList.remove('hidden');
+}
+
+function closeModal() {
+    document.getElementById('modalOverlay').classList.add('hidden');
+}
+
+function toggleSidebar() {
+    const sidebar = document.getElementById('sidebar');
+    sidebar.classList.toggle('-translate-x-full');
+    sidebar.classList.toggle('absolute');
+    sidebar.classList.toggle('z-40');
+    sidebar.classList.toggle('h-screen');
+}
+
+function toggleNotifications() {
+    document.getElementById('notificationsPanel').classList.toggle('hidden');
+}
+
+function scrollToSection(id) {
+    document.getElementById(id).scrollIntoView({ behavior: 'smooth' });
+}
+
+// ==================== HERO SLIDER ====================
+let currentSlide = 0;
+const totalSlides = 3;
+
+function setSlide(index) {
+    currentSlide = index;
+    document.querySelectorAll('.hero-slide').forEach((slide, i) => {
+        slide.classList.toggle('active', i === index);
+    });
+    document.querySelectorAll('.slide-dot').forEach((dot, i) => {
+        dot.classList.toggle('active', i === index);
+        dot.style.background = i === index ? '#fff' : 'rgba(255,255,255,0.5)';
     });
 }
 
-function addFileToTable(name, path, status) {
-    const table = document.querySelector('.uploads-table tbody');
-    const row = document.createElement('tr');
-    const today = new Date().toLocaleDateString('ar-SA');
-    const type = name.endsWith('.mp4') ? '🎥' : name.endsWith('.pdf') ? '📄' : name.match(/(jpg|jpeg|png|gif)/) ? '📸' : '📰';
-    
-    row.innerHTML = '<td><span class="file-type">' + type + '</span></td>' +
-        '<td>' + name + '</td>' +
-        '<td>' + today + '</td>' +
-        '<td>-</td>' +
-        '<td><span class="status published">✅ ' + status + '</span></td>' +
-        '<td><button class="icon-btn" onclick="viewFile(\'' + path + '\')">👁️</button><button class="icon-btn" onclick="deleteFile(this)">🗑️</button></td>';
-    
-    table.insertBefore(row, table.firstChild);
+function nextSlide() {
+    setSlide((currentSlide + 1) % totalSlides);
 }
 
-function viewFile(path) {
-    window.open(path, '_blank');
-}
+setInterval(nextSlide, 5000);
 
-function deleteFile(btn) {
-    if (confirm('هل تريد حذف هذا الملف؟')) {
-        btn.closest('tr').remove();
+// ==================== AUTH ====================
+function updateLoginFields() {
+    const type = document.getElementById('loginType').value;
+    document.getElementById('teacherSelect').classList.toggle('hidden', type !== 'teacher');
+    document.getElementById('parentSelect').classList.toggle('hidden', type !== 'parent');
+    
+    if (type === 'teacher') {
+        const select = document.getElementById('teacherLoginSelect');
+        select.innerHTML = DataStore.teachers.map(t => `<option value="${t.id}">${t.name} - ${t.subject}</option>`).join('');
+    } else if (type === 'parent') {
+        const select = document.getElementById('parentLoginSelect');
+        select.innerHTML = DataStore.parents.map(p => `<option value="${p.id}">${p.name}</option>`).join('');
     }
 }
 
-document.querySelectorAll('.day-btn').forEach(b=>b.addEventListener('click',function(){document.querySelectorAll('.day-btn').forEach(e=>e.classList.remove('active'));this.classList.add('active')}));
-document.querySelectorAll('.filter-btn').forEach(b=>b.addEventListener('click',function(){document.querySelectorAll('.filter-btn').forEach(e=>e.classList.remove('active'));this.classList.add('active')}));
-document.querySelectorAll('.child-btn').forEach(b=>b.addEventListener('click',function(){document.querySelectorAll('.child-btn').forEach(e=>e.classList.remove('active'));this.classList.add('active')}));
+function login() {
+    const type = document.getElementById('loginType').value;
+    const password = document.getElementById('loginPassword').value;
+
+    if (type === 'admin') {
+        if (password === '123456') {
+            DataStore.currentUser = { name: 'مدير النظام', role: 'admin' };
+            DataStore.userType = 'admin';
+            enterApp();
+        } else {
+            showToast('كلمة المرور غير صحيحة', 'error');
+        }
+    } else if (type === 'teacher') {
+        const teacherId = parseInt(document.getElementById('teacherLoginSelect').value);
+        const teacher = DataStore.teachers.find(t => t.id === teacherId);
+        if (teacher && password === teacher.password) {
+            DataStore.currentUser = teacher;
+            DataStore.userType = 'teacher';
+            enterApp();
+        } else {
+            showToast('كلمة المرور غير صحيحة', 'error');
+        }
+    } else if (type === 'parent') {
+        const parentId = parseInt(document.getElementById('parentLoginSelect').value);
+        const parent = DataStore.parents.find(p => p.id === parentId);
+        if (parent && password === parent.password) {
+            DataStore.currentUser = parent;
+            DataStore.userType = 'parent';
+            enterApp();
+        } else {
+            showToast('كلمة المرور غير صحيحة', 'error');
+        }
+    } else if (type === 'visitor') {
+        showVisitorPage();
+    }
+}
+
+function enterApp() {
+    document.getElementById('loginPage').classList.add('hidden');
+    document.getElementById('visitorPage').classList.add('hidden');
+    document.getElementById('mainApp').classList.remove('hidden');
+    
+    document.getElementById('userName').textContent = DataStore.currentUser.name;
+    document.getElementById('userRole').textContent = 
+        DataStore.userType === 'admin' ? 'مدير النظام' :
+        DataStore.userType === 'teacher' ? 'مدرس' : 'ولي أمر';
+    
+    setupSidebar();
+    navigateTo('dashboard');
+}
+
+function logout() {
+    DataStore.currentUser = null;
+    DataStore.userType = null;
+    document.getElementById('mainApp').classList.add('hidden');
+    document.getElementById('loginPage').classList.remove('hidden');
+}
+
+function showVisitorPage() {
+    document.getElementById('loginPage').classList.add('hidden');
+    document.getElementById('mainApp').classList.add('hidden');
+    document.getElementById('visitorPage').classList.remove('hidden');
+    updateVisitorStats();
+    renderVisitorNews();
+    renderVisitorGallery();
+    renderVisitorVideos();
+}
+
+function backToLogin() {
+    document.getElementById('visitorPage').classList.add('hidden');
+    document.getElementById('loginPage').classList.remove('hidden');
+}
+
+// ==================== VISITOR PAGE ====================
+function updateVisitorStats() {
+    document.getElementById('vStatStudents').textContent = DataStore.students.length;
+    document.getElementById('vStatTeachers').textContent = DataStore.teachers.length;
+    document.getElementById('vStatClasses').textContent = DataStore.classes.length;
+    document.getElementById('vStatActivities').textContent = DataStore.gallery.length;
+}
+
+function renderVisitorNews() {
+    const container = document.getElementById('visitorNewsGrid');
+    const featured = DataStore.news.filter(n => n.featured).slice(0, 3);
+    
+    container.innerHTML = featured.map(news => `
+        <div class="news-card bg-white rounded-2xl overflow-hidden shadow-lg">
+            <div class="h-48 overflow-hidden">
+                <img src="${news.image}" alt="${news.title}" class="w-full h-full object-cover">
+            </div>
+            <div class="p-6">
+                <div class="flex items-center gap-2 mb-3">
+                    <span class="px-3 py-1 bg-blue-100 text-blue-700 rounded-full text-xs font-semibold">${news.category}</span>
+                    <span class="text-gray-400 text-xs">${news.date}</span>
+                </div>
+                <h3 class="text-xl font-bold text-gray-800 mb-2">${news.title}</h3>
+                <p class="text-gray-600 text-sm line-clamp-3 mb-4">${news.content}</p>
+                <button onclick="showNewsDetail(${news.id})" class="text-blue-600 hover:text-blue-800 font-semibold text-sm">
+                    قراءة المزيد <i class="fas fa-arrow-left mr-1"></i>
+                </button>
+            </div>
+        </div>
+    `).join('');
+}
+
+function renderVisitorGallery() {
+    const container = document.getElementById('visitorGalleryGrid');
+    container.innerHTML = DataStore.gallery.slice(0, 8).map(item => `
+        <div class="gallery-item aspect-square cursor-pointer" onclick="showGalleryDetail(${item.id})">
+            <img src="${item.image}" alt="${item.title}" class="w-full h-full object-cover">
+            <div class="gallery-overlay flex flex-col justify-end p-4">
+                <h4 class="text-white font-bold text-sm">${item.title}</h4>
+                <p class="text-white/80 text-xs">${item.category}</p>
+            </div>
+        </div>
+    `).join('');
+}
+
+function renderVisitorVideos() {
+    const container = document.getElementById('visitorVideosGrid');
+    container.innerHTML = DataStore.videos.map(video => `
+        <div class="video-card bg-white rounded-2xl overflow-hidden shadow-lg" onclick="playVideo(${video.id})">
+            <div class="video-thumbnail h-48 overflow-hidden relative">
+                <img src="${video.thumbnail}" alt="${video.title}" class="w-full h-full object-cover">
+                <div class="play-btn">
+                    <div class="w-16 h-16 bg-white/90 rounded-full flex items-center justify-center">
+                        <i class="fas fa-play text-2xl text-blue-600 ml-1"></i>
+                    </div>
+                </div>
+                <div class="absolute bottom-2 left-2 bg-black/70 text-white px-2 py-1 rounded text-xs">
+                    ${video.duration}
+                </div>
+            </div>
+            <div class="p-4">
+                <h3 class="font-bold text-gray-800 mb-1">${video.title}</h3>
+                <p class="text-gray-500 text-sm">${video.description}</p>
+                <div class="mt-2 text-xs text-gray-400">${video.date}</div>
+            </div>
+        </div>
+    `).join('');
+}
+
+function showNewsDetail(id) {
+    const news = DataStore.news.find(n => n.id === id);
+    if (!news) return;
+    
+    openModal(`
+        <div class="p-6">
+            <div class="flex justify-between items-start mb-4">
+                <div>
+                    <span class="px-3 py-1 bg-blue-100 text-blue-700 rounded-full text-xs font-semibold">${news.category}</span>
+                    <span class="text-gray-400 text-xs mr-2">${news.date}</span>
+                </div>
+                <button onclick="closeModal()" class="p-2 hover:bg-gray-100 rounded-lg">
+                    <i class="fas fa-times text-xl text-gray-500"></i>
+                </button>
+            </div>
+            <img src="${news.image}" alt="${news.title}" class="w-full h-64 object-cover rounded-xl mb-6">
+            <h2 class="text-2xl font-bold text-gray-800 mb-4">${news.title}</h2>
+            <p class="text-gray-600 leading-relaxed mb-4">${news.content}</p>
+            <div class="flex items-center gap-2 text-sm text-gray-500">
+                <i class="fas fa-user"></i>
+                <span>${news.author}</span>
+            </div>
+        </div>
+    `);
+}
+
+function showGalleryDetail(id) {
+    const item = DataStore.gallery.find(g => g.id === id);
+    if (!item) return;
+    
+    openModal(`
+        <div class="p-0">
+            <button onclick="closeModal()" class="absolute top-4 left-4 z-10 p-2 bg-black/50 text-white rounded-full hover:bg-black/70">
+                <i class="fas fa-times"></i>
+            </button>
+            <img src="${item.image}" alt="${item.title}" class="w-full max-h-[70vh] object-contain">
+            <div class="p-6">
+                <h3 class="text-xl font-bold text-gray-800 mb-2">${item.title}</h3>
+                <p class="text-gray-600 mb-2">${item.description}</p>
+                <div class="flex items-center gap-4 text-sm text-gray-500">
+                    <span><i class="fas fa-folder ml-1"></i> ${item.category}</span>
+                    <span><i class="fas fa-calendar ml-1"></i> ${item.date}</span>
+                </div>
+            </div>
+        </div>
+    `);
+}
+
+function playVideo(id) {
+    const video = DataStore.videos.find(v => v.id === id);
+    if (!video) return;
+    
+    document.getElementById('videoModalTitle').textContent = video.title;
+    document.getElementById('videoContainer').innerHTML = `
+        <div class="text-center text-white">
+            <i class="fas fa-film text-6xl mb-4 text-gray-400"></i>
+            <p class="text-xl mb-2">معاينة الفيديو</p>
+            <p class="text-gray-400">${video.title}</p>
+            <p class="text-gray-500 text-sm mt-2">المدة: ${video.duration}</p>
+        </div>
+    `;
+    document.getElementById('videoModal').classList.remove('hidden');
+}
+
+function closeVideoModal() {
+    document.getElementById('videoModal').classList.add('hidden');
+}
+
+function showAllNews() {
+    openModal(`
+        <div class="p-6">
+            <div class="flex justify-between items-center mb-6">
+                <h2 class="text-2xl font-bold text-gray-800">جميع الأخبار</h2>
+                <button onclick="closeModal()" class="p-2 hover:bg-gray-100 rounded-lg">
+                    <i class="fas fa-times text-xl text-gray-500"></i>
+                </button>
+            </div>
+            <div class="space-y-4">
+                ${DataStore.news.map(news => `
+                    <div class="flex gap-4 p-4 bg-gray-50 rounded-xl hover:bg-gray-100 transition cursor-pointer" onclick="showNewsDetail(${news.id}); closeModal();">
+                        <img src="${news.image}" alt="${news.title}" class="w-24 h-24 object-cover rounded-lg">
+                        <div class="flex-1">
+                            <div class="flex items-center gap-2 mb-1">
+                                <span class="px-2 py-0.5 bg-blue-100 text-blue-700 rounded text-xs">${news.category}</span>
+                                <span class="text-gray-400 text-xs">${news.date}</span>
+                            </div>
+                            <h3 class="font-bold text-gray-800 mb-1">${news.title}</h3>
+                            <p class="text-gray-600 text-sm line-clamp-2">${news.content}</p>
+                        </div>
+                    </div>
+                `).join('')}
+            </div>
+        </div>
+    `);
+}
+
+function showAllGallery() {
+    openModal(`
+        <div class="p-6">
+            <div class="flex justify-between items-center mb-6">
+                <h2 class="text-2xl font-bold text-gray-800">معرض النشاطات</h2>
+                <button onclick="closeModal()"
+
+function showAllGallery() {
+    openModal(`
+        <div class="p-6">
+            <div class="flex justify-between items-center mb-6">
+                <h2 class="text-2xl font-bold text-gray-800">معرض النشاطات</h2>
+                <button onclick="closeModal()" class="text-gray-500 hover:text-red-500 transition-colors duration-200 text-2xl leading-none">&times;</button>
+            </div>
+            
+            <!-- فلتر التصنيفات -->
+            <div class="flex flex-wrap gap-2 mb-6 justify-center">
+                <button onclick="filterGallery('all')" class="gallery-filter px-4 py-1.5 rounded-full bg-blue-600 text-white text-sm font-medium transition-all duration-200 hover:shadow-md active" data-filter="all">الكل</button>
+                <button onclick="filterGallery('sports')" class="gallery-filter px-4 py-1.5 rounded-full bg-gray-200 text-gray-700 text-sm font-medium transition-all duration-200 hover:bg-gray-300" data-filter="sports">رياضية</button>
+                <button onclick="filterGallery('cultural')" class="gallery-filter px-4 py-1.5 rounded-full bg-gray-200 text-gray-700 text-sm font-medium transition-all duration-200 hover:bg-gray-300" data-filter="cultural">ثقافية</button>
+                <button onclick="filterGallery('scientific')" class="gallery-filter px-4 py-1.5 rounded-full bg-gray-200 text-gray-700 text-sm font-medium transition-all duration-200 hover:bg-gray-300" data-filter="scientific">علمية</button>
+                <button onclick="filterGallery('volunteer')" class="gallery-filter px-4 py-1.5 rounded-full bg-gray-200 text-gray-700 text-sm font-medium transition-all duration-200 hover:bg-gray-300" data-filter="volunteer">تطوعية</button>
+            </div>
+
+            <!-- شبكة الصور -->
+            <div id="galleryGrid" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 max-h-[60vh] overflow-y-auto p-1">
+                <!-- سيتم ملؤها ديناميكياً -->
+            </div>
+
+            <!-- عدد النتائج -->
+            <div class="mt-4 text-center text-gray-500 text-sm">
+                <span id="galleryCount">جاري التحميل...</span>
+            </div>
+        </div>
+    `);
+
+    // تحميل الصور عند فتح المودال
+    loadGalleryImages();
+}
+
+// بيانات الصور (يمكن استبدالها بطلب API)
+const galleryData = [
+    { id: 1, src: 'images/activity1.jpg', title: 'بطولة كرة القدم', category: 'sports', date: '2024-01-15' },
+    { id: 2, src: 'images/activity2.jpg', title: 'معرض الكتاب', category: 'cultural', date: '2024-02-20' },
+    { id: 3, src: 'images/activity3.jpg', title: 'المختبر العلمي', category: 'scientific', date: '2024-03-10' },
+    { id: 4, src: 'images/activity4.jpg', title: 'حملة التنظيف', category: 'volunteer', date: '2024-04-05' },
+    { id: 5, src: 'images/activity5.jpg', title: 'سباق العدو', category: 'sports', date: '2024-05-12' },
+    { id: 6, src: 'images/activity6.jpg', title: 'أمسية شعرية', category: 'cultural', date: '2024-06-18' },
+    { id: 7, src: 'images/activity7.jpg', title: 'ورشة الروبوتات', category: 'scientific', date: '2024-07-22' },
+    { id: 8, src: 'images/activity8.jpg', title: 'زيارة دار المسنين', category: 'volunteer', date: '2024-08-30' },
+];
+
+// تحميل وعرض الصور
+function loadGalleryImages(filter = 'all') {
+    const grid = document.getElementById('galleryGrid');
+    const countSpan = document.getElementById('galleryCount');
+    
+    if (!grid) return;
+
+    // تصفية البيانات
+    const filteredData = filter === 'all' 
+        ? galleryData 
+        : galleryData.filter(item => item.category === filter);
+
+    // تحديث العداد
+    countSpan.textContent = `عدد النشاطات المعروضة: ${filteredData.length}`;
+
+    // بناء HTML
+    if (filteredData.length === 0) {
+        grid.innerHTML = `
+            <div class="col-span-full text-center py-12 text-gray-400">
+                <svg class="w-16 h-16 mx-auto mb-3 opacity-50" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+                </svg>
+                <p>لا توجد نشاطات في هذا القسم</p>
+            </div>
+        `;
+        return;
+    }
+
+    grid.innerHTML = filteredData.map(item => `
+        <div class="group relative overflow-hidden rounded-xl shadow-md hover:shadow-xl transition-all duration-300 cursor-pointer bg-gray-100" 
+             onclick="openImagePreview(${item.id})">
+            <img src="${item.src}" 
+                 alt="${item.title}" 
+                 loading="lazy"
+                 class="w-full h-48 object-cover transform group-hover:scale-110 transition-transform duration-500"
+                 onerror="this.src='https://via.placeholder.com/300x200?text=لا+توجد+صورة'; this.classList.add('opacity-50')">
+            
+            <!-- طبقة التظليل عند التحويم -->
+            <div class="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex flex-col justify-end p-3">
+                <h3 class="text-white font-bold text-sm mb-1 transform translate-y-2 group-hover:translate-y-0 transition-transform duration-300">${item.title}</h3>
+                <div class="flex items-center justify-between transform translate-y-2 group-hover:translate-y-0 transition-transform duration-300 delay-75">
+                    <span class="text-white/80 text-xs">${getCategoryLabel(item.category)}</span>
+                    <span class="text-white/60 text-xs">${item.date}</span>
+                </div>
+            </div>
+            
+            <!-- أيقونة التكبير -->
+            <div class="absolute top-2 right-2 bg-white/90 backdrop-blur-sm rounded-full p-1.5 opacity-0 group-hover:opacity-100 transition-all duration-300 transform scale-75 group-hover:scale-100">
+                <svg class="w-4 h-4 text-gray-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0zM10 7v3m0 0v3m0-3h3m-3 0H7"/>
+                </svg>
+            </div>
+        </div>
+    `).join('');
+}
+
+// فلترة المعرض
+function filterGallery(category) {
+    // تحديث الأزرار النشطة
+    document.querySelectorAll('.gallery-filter').forEach(btn => {
+        if (btn.dataset.filter === category) {
+            btn.classList.remove('bg-gray-200', 'text-gray-700');
+            btn.classList.add('bg-blue-600', 'text-white', 'active');
+        } else {
+            btn.classList.remove('bg-blue-600', 'text-white', 'active');
+            btn.classList.add('bg-gray-200', 'text-gray-700');
+        }
+    });
+
+    // إعادة تحميل الصور
+    loadGalleryImages(category);
+}
+
+// فتح معاينة الصورة
+function openImagePreview(id) {
+    const item = galleryData.find(img => img.id === id);
+    if (!item) return;
+
+    openModal(`
+        <div class="relative">
+            <button onclick="showAllGallery()" class="absolute top-4 right-4 z-10 bg-white/90 backdrop-blur-sm rounded-full p-2 shadow-lg hover:bg-white transition-colors">
+                <svg class="w-5 h-5 text-gray-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                </svg>
+            </button>
+            <img src="${item.src}" alt="${item.title}" class="w-full max-h-[70vh] object-contain rounded-lg">
+            <div class="mt-4 text-center">
+                <h3 class="text-xl font-bold text-gray-800">${item.title}</h3>
+                <p class="text-gray-500 mt-1">${getCategoryLabel(item.category)} | ${item.date}</p>
+            </div>
+        </div>
+    `);
+}
+
+// ترجمة التصنيفات
+function getCategoryLabel(category) {
+    const labels = {
+        sports: 'رياضية',
+        cultural: 'ثقافية',
+        scientific: 'علمية',
+        volunteer: 'تطوعية'
+    };
+    return labels[category] || category;
+}
+
+// دوال المودال (يفترض وجودها مسبقاً)
+function openModal(content) {
+    const modal = document.getElementById('modal') || createModal();
+    modal.innerHTML = `
+        <div class="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 animate-fade-in" onclick="if(event.target === this) closeModal()">
+            <div class="bg-white rounded-2xl shadow-2xl max-w-4xl w-full max-h-[90vh] overflow-y-auto animate-scale-in" onclick="event.stopPropagation()">
+                ${content}
+            </div>
+        </div>
+    `;
+    document.body.style.overflow = 'hidden';
+}
+
+function closeModal() {
+    const modal = document.getElementById('modal');
+    if (modal) {
+        modal.innerHTML = '';
+        document.body.style.overflow = '';
+    }
+}
+
+function createModal() {
+    const div = document.createElement('div');
+    div.id = 'modal';
+    document.body.appendChild(div);
+    return div;
+}
+
+// ═══════════════════════════════════════
+// إدارة الأخبار والمعرض (LocalStorage)
+// ═══════════════════════════════════════
+const NewsManager = {
+  getAll() {
+    try { return JSON.parse(localStorage.getItem('school_news') || '[]'); } catch(e) { return []; }
+  },
+  save(news) { localStorage.setItem('school_news', JSON.stringify(news)); },
+  add(item) {
+    const news = this.getAll();
+    item.id = Date.now();
+    item.date = new Date().toLocaleDateString('ar-SA');
+    news.unshift(item);
+    this.save(news);
+    return news;
+  },
+  update(id, updates) {
+    const news = this.getAll().map(n => n.id === id ? {...n, ...updates} : n);
+    this.save(news);
+    return news;
+  },
+  delete(id) {
+    const news = this.getAll().filter(n => n.id !== id);
+    this.save(news);
+    return news;
+  }
+};
+
+const GalleryManager = {
+  getAll() {
+    try { return JSON.parse(localStorage.getItem('school_gallery') || '[]'); } catch(e) { return []; }
+  },
+  save(items) { localStorage.setItem('school_gallery', JSON.stringify(items)); },
+  add(item) {
+    const items = this.getAll();
+    item.id = Date.now();
+    items.unshift(item);
+    this.save(items);
+    return items;
+  },
+  delete(id) {
+    const items = this.getAll().filter(i => i.id !== id);
+    this.save(items);
+    return items;
+  }
+};
+
+// بيانات افتراضية أول مرة
+function initDefaultData() {
+  if (!localStorage.getItem('school_news')) {
+    NewsManager.save([
+      { id: 1, title: 'تسجيل الطلاب الجدد مفتوح للعام الدراسي 1448هـ', type: 'news', date: '2026-07-10', icon: 'fa-user-plus', color: 'blue' },
+      { id: 2, title: 'مدرسة الامتياز تحصد المركز الأول في مسابقة الإبداع العلمي', type: 'achievement', date: '2026-07-08', icon: 'fa-trophy', color: 'gold' },
+      { id: 3, title: 'اجتماع أولياء الأمور الخميس القادم الساعة 6 مساءً', type: 'event', date: '2026-07-05', icon: 'fa-calendar', color: 'green' }
+    ]);
+  }
+  if (!localStorage.getItem('school_gallery')) {
+    GalleryManager.save([
+      { id: 1, src: 'https://images.unsplash.com/photo-1574629810360-7efbbe195018?w=400', title: 'البطولة الرياضية', year: '2026', span: 'row-span-2' },
+      { id: 2, src: 'https://images.unsplash.com/photo-1503676260728-1c00da094a0b?w=400', title: 'معرض العلوم', year: '', span: '' },
+      { id: 3, src: 'https://images.unsplash.com/photo-1523050854058-8df90110c9f1?w=400', title: 'حفل التخرج', year: '', span: '' },
+      { id: 4, src: 'https://images.unsplash.com/photo-1559027615-cd4628902d4a?w=400', title: 'حملة تطوعية', year: 'خدمة المجتمع', span: 'row-span-2' },
+      { id: 5, src: 'https://images.unsplash.com/photo-1581092921461-eab62e97a782?w=400', title: 'ورشة الروبوتات', year: '', span: '' },
+      { id: 6, src: 'https://images.unsplash.com/photo-1517486808906-6ca8b3f04846?w=400', title: 'الأمسية الثقافية', year: '', span: '' }
+    ]);
+  }
+}
+
+// ═══════════════════════════════════════
+// تقديم الأخبار على الموقع العام
+// ═══════════════════════════════════════
+function renderNewsTicker() {
+  const news = NewsManager.getAll();
+  const track = document.querySelector('.marquee-track');
+  if (!track) return;
+  track.innerHTML = news.map(n => `
+    <span class="mx-8 font-bold text-sm flex items-center gap-2">
+      <i class="fas ${n.icon} text-${n.color}-400"></i> ${n.title}
+    </span>
+  `).join('');
+}
+
+function renderGallery() {
+  const container = document.getElementById('galleryGrid');
+  if (!container) return;
+  const items = GalleryManager.getAll();
+  container.innerHTML = items.map(item => `
+    <div class="${item.span || ''} group relative overflow-hidden rounded-2xl">
+      <img src="${item.src}" loading="lazy" class="w-full h-full object-cover group-hover:scale-110 transition duration-700">
+      <div class="absolute inset-0 bg-gradient-to-t from-navy-900/80 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition flex items-end p-6">
+        <div><h4 class="font-bold text-lg">${item.title}</h4>${item.year ? `<p class="text-gold-400 text-sm">${item.year}</p>` : ''}</div>
+      </div>
+    </div>
+  `).join('');
+}
+
+// ═══════════════════════════════════════
+// لوحة إدارة الأخبار (للمدير)
+// ═══════════════════════════════════════
+function getNewsManagerPage() {
+  const news = NewsManager.getAll();
+  return `
+    <div class="mb-6 flex justify-between items-center">
+      <div><h2 class="text-2xl font-black">إدارة الأخبار</h2><p class="text-gray-400">إضافة وتعديل الأخبار الظاهرة في شريط الأخبار</p></div>
+      <button onclick="showAddNewsModal()" class="bg-gradient-to-r from-gold-500 to-gold-600 text-navy-900 px-6 py-2.5 rounded-xl font-bold hover:shadow-lg transition flex items-center gap-2"><i class="fas fa-plus"></i> خبر جديد</button>
+    </div>
+    <div class="bg-white/5 rounded-2xl border border-white/10 overflow-hidden">
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm">
+          <thead class="bg-white/5 text-gray-400"><tr><th class="px-4 py-3 text-right">#</th><th class="px-4 py-3 text-right">الخبر</th><th class="px-4 py-3 text-right">النوع</th><th class="px-4 py-3 text-right">التاريخ</th><th class="px-4 py-3 text-right">إجراءات</th></tr></thead>
+          <tbody>
+            ${news.map((n, i) => `
+            <tr class="border-t border-white/5">
+              <td class="px-4 py-3 text-gray-400">${i+1}</td>
+              <td class="px-4 py-3 font-bold flex items-center gap-2"><i class="fas ${n.icon} text-${n.color}-400"></i> ${n.title}</td>
+              <td class="px-4 py-3"><span class="bg-${n.color}-500/20 text-${n.color}-400 px-3 py-1 rounded-full text-xs font-bold">${n.type}</span></td>
+              <td class="px-4 py-3 text-gray-400">${n.date}</td>
+              <td class="px-4 py-3">
+                <button onclick="deleteNews(${n.id})" class="text-red-400 hover:text-red-300 mx-1"><i class="fas fa-trash"></i></button>
+              </td>
+            </tr>`).join('')}
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div id="newsModal" class="hidden fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
+      <div class="bg-navy-800 border border-white/10 rounded-2xl p-6 w-full max-w-md">
+        <h3 class="font-bold text-lg mb-4">خبر جديد</h3>
+        <div class="space-y-4">
+          <input type="text" id="newsTitle" placeholder="نص الخبر" class="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-gold-500">
+          <select id="newsType" class="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white">
+            <option value="news" class="bg-navy-800">📰 خبر</option>
+            <option value="achievement" class="bg-navy-800">🏆 إنجاز</option>
+            <option value="event" class="bg-navy-800">📅 فعالية</option>
+            <option value="alert" class="bg-navy-800">⚠️ تنبيه</option>
+          </select>
+          <div class="flex gap-2">
+            <button onclick="addNews()" class="flex-1 bg-gradient-to-r from-gold-500 to-gold-600 text-navy-900 py-2.5 rounded-xl font-bold hover:shadow-lg transition">إضافة</button>
+            <button onclick="hideNewsModal()" class="flex-1 border border-white/20 text-white py-2.5 rounded-xl font-bold hover:bg-white/5 transition">إلغاء</button>
+          </div>
+        </div>
+      </div>
+    </div>`;
+}
+
+function getGalleryManagerPage() {
+  const items = GalleryManager.getAll();
+  return `
+    <div class="mb-6 flex justify-between items-center">
+      <div><h2 class="text-2xl font-black">إدارة المعرض</h2><p class="text-gray-400">إضافة وحذف صور المعرض</p></div>
+      <button onclick="showAddGalleryModal()" class="bg-gradient-to-r from-gold-500 to-gold-600 text-navy-900 px-6 py-2.5 rounded-xl font-bold hover:shadow-lg transition flex items-center gap-2"><i class="fas fa-plus"></i> صورة جديدة</button>
+    </div>
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-4 auto-rows-[200px]">
+      ${items.map(item => `
+      <div class="${item.span || ''} group relative overflow-hidden rounded-2xl">
+        <img src="${item.src}" loading="lazy" class="w-full h-full object-cover">
+        <div class="absolute inset-0 bg-navy-900/60 opacity-0 group-hover:opacity-100 transition flex items-center justify-center gap-2">
+          <button onclick="deleteGalleryItem(${item.id})" class="w-10 h-10 bg-red-500/20 rounded-full flex items-center justify-center text-red-400 hover:bg-red-500 hover:text-white transition"><i class="fas fa-trash"></i></button>
+        </div>
+        <div class="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-navy-900/80 p-4">
+          <h4 class="font-bold text-sm">${item.title}</h4>
+        </div>
+      </div>`).join('')}
+    </div>
+    <div id="galleryModal" class="hidden fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
+      <div class="bg-navy-800 border border-white/10 rounded-2xl p-6 w-full max-w-md">
+        <h3 class="font-bold text-lg mb-4">صورة جديدة</h3>
+        <div class="space-y-4">
+          <input type="text" id="gallerySrc" placeholder="رابط الصورة" class="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-gold-500">
+          <input type="text" id="galleryTitle" placeholder="عنوان الصورة" class="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-gold-500">
+          <select id="gallerySpan" class="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white">
+            <option value="" class="bg-navy-800">حجم عادي</option>
+            <option value="row-span-2" class="bg-navy-800">حجم مضاعف (طولي)</option>
+          </select>
+          <div class="flex gap-2">
+            <button onclick="addGalleryItem()" class="flex-1 bg-gradient-to-r from-gold-500 to-gold-600 text-navy-900 py-2.5 rounded-xl font-bold hover:shadow-lg transition">إضافة</button>
+            <button onclick="hideGalleryModal()" class="flex-1 border border-white/20 text-white py-2.5 rounded-xl font-bold hover:bg-white/5 transition">إلغاء</button>
+          </div>
+        </div>
+      </div>
+    </div>`;
+}
+
+// ═══════════════════════════════════════
+// دوال التحكم
+// ═══════════════════════════════════════
+function showAddNewsModal() { document.getElementById('newsModal').classList.remove('hidden'); }
+function hideNewsModal() { document.getElementById('newsModal').classList.add('hidden'); }
+function addNews() {
+  const title = document.getElementById('newsTitle').value;
+  const type = document.getElementById('newsType').value;
+  if (!title) return;
+  const icons = { news: 'fa-newspaper', achievement: 'fa-trophy', event: 'fa-calendar', alert: 'fa-exclamation' };
+  const colors = { news: 'blue', achievement: 'gold', event: 'green', alert: 'red' };
+  NewsManager.add({ title, type, icon: icons[type], color: colors[type] });
+  hideNewsModal();
+  navigateTo('newsManager');
+  renderNewsTicker();
+}
+
+function deleteNews(id) {
+  if (confirm('هل أنت متأكد من حذف هذا الخبر؟')) {
+    NewsManager.delete(id);
+    navigateTo('newsManager');
+    renderNewsTicker();
+  }
+}
+
+function showAddGalleryModal() { document.getElementById('galleryModal').classList.remove('hidden'); }
+function hideGalleryModal() { document.getElementById('galleryModal').classList.add('hidden'); }
+function addGalleryItem() {
+  const src = document.getElementById('gallerySrc').value;
+  const title = document.getElementById('galleryTitle').value;
+  const span = document.getElementById('gallerySpan').value;
+  if (!src || !title) return;
+  GalleryManager.add({ src, title, span, year: '' });
+  hideGalleryModal();
+  navigateTo('galleryManager');
+  renderGallery();
+}
+
+function deleteGalleryItem(id) {
+  if (confirm('هل أنت متأكد من حذف هذه الصورة؟')) {
+    GalleryManager.delete(id);
+    navigateTo('galleryManager');
+    renderGallery();
+  }
+}
+
+// ═══════════════════════════════════════
+// تحديث قائمة المدير
+// ═══════════════════════════════════════
+const adminMenuItems = [
+  { id: 'overview', icon: 'fa-chart-line', label: 'نظرة عامة' },
+  { id: 'students', icon: 'fa-users', label: 'إدارة الطلاب' },
+  { id: 'teachers', icon: 'fa-chalkboard-teacher', label: 'إدارة المعلمين' },
+  { id: 'classes', icon: 'fa-school', label: 'إدارة الفصول' },
+  { id: 'attendance', icon: 'fa-clipboard-check', label: 'الحضور والغياب' },
+  { id: 'grades', icon: 'fa-star', label: 'الدرجات والتقييم' },
+  { id: 'finance', icon: 'fa-money-bill-wave', label: 'المالية' },
+  { id: 'messages', icon: 'fa-envelope', label: 'الرسائل' },
+  { id: 'reports', icon: 'fa-file-alt', label: 'التقارير' },
+  { id: 'newsManager', icon: 'fa-newspaper', label: 'إدارة الأخبار' },
+  { id: 'galleryManager', icon: 'fa-images', label: 'إدارة المعرض' },
+  { id: 'settings', icon: 'fa-cog', label: 'الإعدادات' }
+];
+
+// ═══════════════════════════════════════
+// تحديث getPageContent
+// ═══════════════════════════════════════
+function getPageContent(page) {
+  const pages = {
+    overview: currentUser.type === 'admin' ? getAdminOverview() : getGenericPage('نظرة عامة', 'fa-chart-line'),
+    students: getStudentsPage(),
+    teachers: getTeachersPage(),
+    classes: getClassesPage(),
+    finance: getFinancePage(),
+    reports: getReportsPage(),
+    settings: getSettingsPage(),
+    newsManager: getNewsManagerPage(),
+    galleryManager: getGalleryManagerPage(),
+    myClasses: getMyClassesPage(),
+    homework: getHomeworkPage(),
+    children: getChildrenPage(),
+    payments: getPaymentsPage(),
+    announcements: getAnnouncementsPage(),
+    attendance: getAttendancePage(),
+    grades: getGradesPage(),
+    schedule: getSchedulePage(),
+    messages: getMessagesPage()
+  };
+  return pages[page] || getGenericPage('قريباً', 'fa-clock');
+}
+
+// ═══════════════════════════════════════
+// تحديث renderSidebar
+// ═══════════════════════════════════════
+function renderSidebar() {
+  const menu = document.getElementById('sidebarMenu');
+  let items = menuItems[currentUser.type] || [];
+  if (currentUser.type === 'admin') items = adminMenuItems;
+  menu.innerHTML = items.map(item => `
+    <button onclick="navigateTo('${item.id}')" class="sidebar-link w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-bold ${currentPage === item.id ? 'active' : 'text-gray-300'}">
+      <i class="fas ${item.icon} w-5 text-center"></i><span>${item.label}</span>
+    </button>
+  `).join('');
+}
+
+// ═══════════════════════════════════════
+// تحديث login
+// ═══════════════════════════════════════
+function login() {
+  const type = document.getElementById('userType').value;
+  const name = document.getElementById('username').value || 'أحمد محمد';
+  currentUser = { type, name };
+  document.getElementById('roleBadge').textContent = roleNames[type];
+  document.getElementById('userNameDisplay').textContent = name;
+  document.getElementById('userRoleDisplay').textContent = roleNames[type];
+  renderSidebar();
+  navigateTo('overview');
+  showDashboard();
+  initDefaultData();
+  renderNewsTicker();
+  renderGallery();
+}
+
+// ═══════════════════════════════════════
+// تحديث showPublicSite
+// ═══════════════════════════════════════
+const originalShowPublicSite = showPublicSite;
+showPublicSite = function() {
+  originalShowPublicSite();
+  initDefaultData();
+  renderNewsTicker();
+  renderGallery();
+};
+
+// ═══════════════════════════════════════
+// دوال الصفحات المفقودة (كما هي سابقاً)
+// ═══════════════════════════════════════
+function getMyClassesPage() {
+  return `
+    <div class="mb-6"><h2 class="text-2xl font-black">فصولي الدراسية</h2><p class="text-gray-400">الفصول التي أدرسها هذا الفصل</p></div>
+    <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
+      <div class="bg-white/5 rounded-2xl p-6 border border-white/10 hover:border-gold-500/30 transition">
+        <div class="flex justify-between items-start mb-4">
+          <div class="w-14 h-14 bg-gradient-to-br from-gold-400 to-gold-600 rounded-xl flex items-center justify-center text-navy-900 font-black text-lg">1أ</div>
+          <span class="bg-gold-500/20 text-gold-400 px-3 py-1 rounded-full text-xs font-bold">28 طالب</span>
+        </div>
+        <h3 class="font-bold text-lg mb-1">الصف الأول ابتدائي</h3>
+        <p class="text-gray-400 text-sm mb-3">الرياضيات - الفترة الصباحية</p>
+        <div class="flex gap-2">
+          <button class="flex-1 bg-white/5 border border-white/10 rounded-xl py-2 text-sm font-bold hover:bg-white/10 transition">الحضور</button>
+          <button class="flex-1 bg-white/5 border border-white/10 rounded-xl py-2 text-sm font-bold hover:bg-white/10 transition">الدرجات</button>
+        </div>
+      </div>
+      <div class="bg-white/5 rounded-2xl p-6 border border-white/10 hover:border-gold-500/30 transition">
+        <div class="flex justify-between items-start mb-4">
+          <div class="w-14 h-14 bg-gradient-to-br from-blue-400 to-blue-600 rounded-xl flex items-center justify-center text-white font-black text-lg">3أ</div>
+          <span class="bg-blue-500/20 text-blue-400 px-3 py-1 rounded-full text-xs font-bold">26 طالب</span>
+        </div>
+        <h3 class="font-bold text-lg mb-1">الصف الثالث متوسط</h3>
+        <p class="text-gray-400 text-sm mb-3">الرياضيات - الفترة المسائية</p>
+        <div class="flex gap-2">
+          <button class="flex-1 bg-white/5 border border-white/10 rounded-xl py-2 text-sm font-bold hover:bg-white/10 transition">الحضور</button>
+          <button class="flex-1 bg-white/5 border border-white/10 rounded-xl py-2 text-sm font-bold hover:bg-white/10 transition">الدرجات</button>
+        </div>
+      </div>
+      <div class="bg-white/5 rounded-2xl p-6 border border-white/10 hover:border-gold-500/30 transition">
+        <div class="flex justify-between items-start mb-4">
+          <div class="w-14 h-14 bg-gradient-to-br from-purple-400 to-purple-600 rounded-xl flex items-center justify-center text-white font-black text-lg">2ث</div>
+          <span class="bg-purple-500/20 text-purple-400 px-3 py-1 rounded-full text-xs font-bold">24 طالب</span>
+        </div>
+        <h3 class="font-bold text-lg mb-1">الصف الثاني ثانوي</h3>
+        <p class="text-gray-400 text-sm mb-3">الرياضيات - الفترة الصباحية</p>
+        <div class="flex gap-2">
+          <button class="flex-1 bg-white/5 border border-white/10 rounded-xl py-2 text-sm font-bold hover:bg-white/10 transition">الحضور</button>
+          <button class="flex-1 bg-white/5 border border-white/10 rounded-xl py-2 text-sm font-bold hover:bg-white/10 transition">الدرجات</button>
+        </div>
+      </div>
+    </div>`;
+}
+
+function getHomeworkPage() {
+  return `
+    <div class="mb-6 flex justify-between items-center">
+      <div><h2 class="text-2xl font-black">الواجبات الدراسية</h2><p class="text-gray-400">إدارة وتوزيع الواجبات على الطلاب</p></div>
+      <button class="bg-gradient-to-r from-gold-500 to-gold-600 text-navy-900 px-6 py-2.5 rounded-xl font-bold hover:shadow-lg transition flex items-center gap-2"><i class="fas fa-plus"></i> واجب جديد</button>
+    </div>
+    <div class="space-y-4">
+      <div class="bg-white/5 rounded-2xl p-6 border border-white/10">
+        <div class="flex justify-between items-start mb-3">
+          <div class="flex items-center gap-3">
+            <div class="w-12 h-12 bg-blue-500/20 rounded-xl flex items-center justify-center"><i class="fas fa-book text-blue-400 text-xl"></i></div>
+            <div><h3 class="font-bold">واجب الرياضيات - الصف الثالث متوسط</h3><p class="text-gray-400 text-sm">تاريخ التسليم: 2026-07-20</p></div>
+          </div>
+          <span class="bg-green-500/20 text-green-400 px-3 py-1 rounded-full text-xs font-bold">نشط</span>
+        </div>
+        <p class="text-gray-300 mb-4">حل تمارين الكتاب صفحة 45-47 (القسم 3.2)</p>
+        <div class="flex justify-between items-center">
+          <span class="text-gray-500 text-sm">تم التسليم: 18/26</span>
+          <div class="flex gap-2">
+            <button class="text-blue-400 hover:text-blue-300 text-sm font-bold"><i class="fas fa-edit"></i> تعديل</button>
+            <button class="text-red-400 hover:text-red-300 text-sm font-bold"><i class="fas fa-trash"></i> حذف</button>
+          </div>
+        </div>
+      </div>
+      <div class="bg-white/5 rounded-2xl p-6 border border-white/10">
+        <div class="flex justify-between items-start mb-3">
+          <div class="flex items-center gap-3">
+            <div class="w-12 h-12 bg-purple-500/20 rounded-xl flex items-center justify-center"><i class="fas fa-book text-purple-400 text-xl"></i></div>
+            <div><h3 class="font-bold">واجب الرياضيات - الصف الثاني ثانوي</h3><p class="text-gray-400 text-sm">تاريخ التسليم: 2026-07-18</p></div>
+          </div>
+          <span class="bg-yellow-500/20 text-yellow-400 px-3 py-1 rounded-full text-xs font-bold">قريب</span>
+        </div>
+        <p class="text-gray-300 mb-4">حل تمارين التفاضل والتكامل - الفصل 5</p>
+        <div class="flex justify-between items-center">
+          <span class="text-gray-500 text-sm">تم التسليم: 12/24</span>
+          <div class="flex gap-2">
+            <button class="text-blue-400 hover:text-blue-300 text-sm font-bold"><i class="fas fa-edit"></i> تعديل</button>
+            <button class="text-red-400 hover:text-red-300 text-sm font-bold"><i class="fas fa-trash"></i> حذف</button>
+          </div>
+        </div>
+      </div>
+    </div>`;
+}
+
+function getChildrenPage() {
+  return `
+    <div class="mb-6"><h2 class="text-2xl font-black">أبنائي</h2><p class="text-gray-400">متابعة أبنائك الدراسية</p></div>
+    <div class="grid md:grid-cols-2 gap-4">
+      <div class="bg-white/5 rounded-2xl p-6 border border-white/10 hover:border-gold-500/30 transition">
+        <div class="flex items-center gap-4 mb-4">
+          <div class="w-16 h-16 bg-gradient-to-br from-blue-400 to-blue-600 rounded-2xl flex items-center justify-center text-white text-2xl font-black">خ</div>
+          <div><h3 class="font-bold text-lg">خالد أحمد العتيبي</h3><p class="text-gold-400 text-sm">الصف الثالث ثانوي - شعبة 3أ</p></div>
+        </div>
+        <div class="grid grid-cols-3 gap-3 mb-4">
+          <div class="bg-white/5 rounded-xl p-3 text-center"><div class="text-2xl font-black text-gold-400">92%</div><div class="text-gray-400 text-xs">المعدل</div></div>
+          <div class="bg-white/5 rounded-xl p-3 text-center"><div class="text-2xl font-black text-green-400">98%</div><div class="text-gray-400 text-xs">الحضور</div></div>
+          <div class="bg-white/5 rounded-xl p-3 text-center"><div class="text-2xl font-black text-blue-400">5</div><div class="text-gray-400 text-xs">الواجبات</div></div>
+        </div>
+        <div class="flex gap-2">
+          <button class="flex-1 bg-white/5 border border-white/10 rounded-xl py-2 text-sm font-bold hover:bg-white/10 transition">الدرجات</button>
+          <button class="flex-1 bg-white/5 border border-white/10 rounded-xl py-2 text-sm font-bold hover:bg-white/10 transition">الحضور</button>
+          <button class="flex-1 bg-white/5 border border-white/10 rounded-xl py-2 text-sm font-bold hover:bg-white/10 transition">الجدول</button>
+        </div>
+      </div>
+      <div class="bg-white/5 rounded-2xl p-6 border border-white/10 hover:border-gold-500/30 transition">
+        <div class="flex items-center gap-4 mb-4">
+          <div class="w-16 h-16 bg-gradient-to-br from-purple-400 to-purple-600 rounded-2xl flex items-center justify-center text-white text-2xl font-black">ف</div>
+          <div><h3 class="font-bold text-lg">فاطمة أحمد العتيبي</h3><p class="text-gold-400 text-sm">الصف الأول متوسط - شعبة 1ب</p></div>
+        </div>
+        <div class="grid grid-cols-3 gap-3 mb-4">
+          <div class="bg-white/5 rounded-xl p-3 text-center"><div class="text-2xl font-black text-gold-400">88%</div><div class="text-gray-400 text-xs">المعدل</div></div>
+          <div class="bg-white/5 rounded-xl p-3 text-center"><div class="text-2xl font-black text-green-400">95%</div><div class="text-gray-400 text-xs">الحضور</div></div>
+          <div class="bg-white/5 rounded-xl p-3 text-center"><div class="text-2xl font-black text-blue-400">3</div><div class="text-gray-400 text-xs">الواجبات</div></div>
+        </div>
+        <div class="flex gap-2">
+          <button class="flex-1 bg-white/5 border border-white/10 rounded-xl py-2 text-sm font-bold hover:bg-white/10 transition">الدرجات</button>
+          <button class="flex-1 bg-white/5 border border-white/10 rounded-xl py-2 text-sm font-bold hover:bg-white/10 transition">الحضور</button>
+          <button class="flex-1 bg-white/5 border border-white/10 rounded-xl py-2 text-sm font-bold hover:bg-white/10 transition">الجدول</button>
+        </div>
+      </div>
+    </div>`;
+}
+
+function getPaymentsPage() {
+  return `
+    <div class="mb-6"><h2 class="text-2xl font-black">الرسوم الدراسية</h2><p class="text-gray-400">متابعة الرسوم والمدفوعات</p></div>
+    <div class="grid md:grid-cols-3 gap-4 mb-6">
+      <div class="bg-gradient-to-br from-green-500/20 to-green-600/10 rounded-2xl p-6 border border-green-500/20">
+        <i class="fas fa-check-circle text-green-400 text-2xl mb-3"></i>
+        <div class="text-3xl font-black text-green-400">25,000 ر.س</div><div class="text-gray-400 text-sm">المبلغ المدفوع</div>
+      </div>
+      <div class="bg-gradient-to-br from-red-500/20 to-red-600/10 rounded-2xl p-6 border border-red-500/20">
+        <i class="fas fa-exclamation-circle text-red-400 text-2xl mb-3"></i>
+        <div class="text-3xl font-black text-red-400">12,500 ر.س</div><div class="text-gray-400 text-sm">المبلغ المتبقي</div>
+      </div>
+      <div class="bg-gradient-to-br from-gold-500/20 to-gold-600/10 rounded-2xl p-6 border border-gold-500/20">
+        <i class="fas fa-wallet text-gold-400 text-2xl mb-3"></i>
+        <div class="text-3xl font-black text-gold-400">37,500 ر.س</div><div class="text-gray-400 text-sm">إجمالي الرسوم</div>
+      </div>
+    </div>
+    <div class="bg-white/5 rounded-2xl p-6 border border-white/10">
+      <h3 class="font-bold mb-4">سجل المدفوعات</h3>
+      <div class="space-y-3">
+        <div class="flex justify-between items-center p-4 bg-white/5 rounded-xl">
+          <div class="flex items-center gap-3"><div class="w-10 h-10 bg-green-500/20 rounded-full flex items-center justify-center"><i class="fas fa-check text-green-400"></i></div><div><p class="font-bold">دفعة الفصل الأول</p><p class="text-gray-500 text-xs">2026-01-15</p></div></div>
+          <div class="text-left"><p class="font-bold text-green-400">12,500 ر.س</p><span class="text-xs text-gray-500">مدفوع</span></div>
+        </div>
+        <div class="flex justify-between items-center p-4 bg-white/5 rounded-xl">
+          <div class="flex items-center gap-3"><div class="w-10 h-10 bg-green-500/20 rounded-full flex items-center justify-center"><i class="fas fa-check text-green-400"></i></div><div><p class="font-bold">دفعة الفصل الثاني</p><p class="text-gray-500 text-xs">2026-04-15</p></div></div>
+          <div class="text-left"><p class="font-bold text-green-400">12,500 ر.س</p><span class="text-xs text-gray-500">مدفوع</span></div>
+        </div>
+        <div class="flex justify-between items-center p-4 bg-white/5 rounded-xl">
+          <div class="flex items-center gap-3"><div class="w-10 h-10 bg-red-500/20 rounded-full flex items-center justify-center"><i class="fas fa-clock text-red-400"></i></div><div><p class="font-bold">دفعة الفصل الثالث</p><p class="text-gray-500 text-xs">مستحق: 2026-07-15</p></div></div>
+          <div class="text-left"><p class="font-bold text-red-400">12,500 ر.س</p><span class="text-xs text-gray-500">غير مدفوع</span></div>
+        </div>
+      </div>
+    </div>`;
+}
+
+function getAnnouncementsPage() {
+  return `
+    <div class="mb-6"><h2 class="text-2xl font-black">التعاميم والإعلانات</h2><p class="text-gray-400">آخر الأخبار والتعاميم من المدرسة</p></div>
+    <div class="space-y-4">
+      <div class="bg-white/5 rounded-2xl p-6 border border-white/10 border-r-4 border-r-gold-500">
+        <div class="flex justify-between items-start mb-3">
+          <div class="flex items-center gap-3">
+            <div class="w-12 h-12 bg-gold-500/20 rounded-xl flex items-center justify-center"><i class="fas fa-bullhorn text-gold-400 text-xl"></i></div>
+            <div><h3 class="font-bold">بدء التسجيل للعام الدراسي الجديد</h3><p class="text-gray-400 text-sm">2026-07-10</p></div>
+          </div>
+          <span class="bg-red-500/20 text-red-400 px-3 py-1 rounded-full text-xs font-bold">مهم</span>
+        </div>
+        <p class="text-gray-300">يسر إدارة مدرسة الامتياز الإعلان عن فتح باب التسجيل للعام الدراسي 1448هـ. يرجى مراجعة إدارة القبول والتسجيل خلال أوقات الدوام الرسمي.</p>
+      </div>
+      <div class="bg-white/5 rounded-2xl p-6 border border-white/10 border-r-4 border-r-blue-500">
+        <div class="flex justify-between items-start mb-3">
+          <div class="flex items-center gap-3">
+            <div class="w-12 h-12 bg-blue-500/20 rounded-xl flex items-center justify-center"><i class="fas fa-calendar-alt text-blue-400 text-xl"></i></div>
+            <div><h3 class="font-bold">اجتماع أولياء الأمور</h3><p class="text-gray-400 text-sm">2026-07-08</p></div>
+          </div>
+          <span class="bg-blue-500/20 text-blue-400 px-3 py-1 rounded-full text-xs font-bold">فعالية</span>
+        </div>
+        <p class="text-gray-300">سيعقد اجتماع أولياء الأمور يوم الخميس القادم الساعة 6 مساءً في قاعة المدرسة الكبرى. نأمل الحضور في الموعد.</p>
+      </div>
+      <div class="bg-white/5 rounded-2xl p-6 border border-white/10 border-r-4 border-r-green-500">
+        <div class="flex justify-between items-start mb-3">
+          <div class="flex items-center gap-3">
+            <div class="w-12 h-12 bg-green-500/20 rounded-xl flex items-center justify-center"><i class="fas fa-trophy text-green-400 text-xl"></i></div>
+            <div><h3 class="font-bold">فوز المدرسة في مسابقة الإبداع العلمي</h3><p class="text-gray-400 text-sm">2026-07-05</p></div>
+          </div>
+          <span class="bg-green-500/20 text-green-400 px-3 py-1 rounded-full text-xs font-bold">إنجاز</span>
+        </div>
+        <p class="text-gray-300">تهنئ إدارة المدرسة الطلاب الفائزين في مسابقة الإبداع العلمي على مستوى المنطقة. نفتخر بإنجازاتكم!</p>
+      </div>
+    </div>`;
+}
+
+function getAttendancePage() {
+  return `
+    <div class="mb-6"><h2 class="text-2xl font-black">الحضور والغياب</h2><p class="text-gray-400">تسجيل ومتابعة حضور الطلاب</p></div>
+    <div class="bg-white/5 rounded-2xl p-6 border border-white/10 mb-6">
+      <div class="flex justify-between items-center mb-4">
+        <h3 class="font-bold">تسجيل الحضور اليومي</h3>
+        <div class="flex items-center gap-2">
+          <span class="text-gray-400 text-sm">التاريخ:</span>
+          <input type="date" value="2026-07-12" class="bg-white/5 border border-white/10 rounded-xl px-4 py-2 text-white focus:outline-none focus:border-gold-500">
+        </div>
+      </div>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm">
+          <thead class="bg-white/5 text-gray-400"><tr><th class="px-4 py-3 text-right">#</th><th class="px-4 py-3 text-right">الاسم</th><th class="px-4 py-3 text-right">الحالة</th><th class="px-4 py-3 text-right">ملاحظات</th></tr></thead>
+          <tbody>
+            <tr class="border-t border-white/5">
+              <td class="px-4 py-3 text-gray-400">1</td>
+              <td class="px-4 py-3 font-bold">خالد أحمد العتيبي</td>
+              <td class="px-4 py-3"><span class="bg-green-500/20 text-green-400 px-3 py-1 rounded-full text-xs font-bold">حاضر</span></td>
+              <td class="px-4 py-3 text-gray-400">-</td>
+            </tr>
+            <tr class="border-t border-white/5">
+              <td class="px-4 py-3 text-gray-400">2</td>
+              <td class="px-4 py-3 font-bold">فاطمة سعد الشمري</td>
+              <td class="px-4 py-3"><span class="bg-green-500/20 text-green-400 px-3 py-1 rounded-full text-xs font-bold">حاضر</span></td>
+              <td class="px-4 py-3 text-gray-400">-</td>
+            </tr>
+            <tr class="border-t border-white/5">
+              <td class="px-4 py-3 text-gray-400">3</td>
+              <td class="px-4 py-3 font-bold">عبدالله محمد الدوسري</td>
+              <td class="px-4 py-3"><span class="bg-red-500/20 text-red-400 px-3 py-1 rounded-full text-xs font-bold">غائب</span></td>
+              <td class="px-4 py-3 text-gray-400">إجازة مرضية</td>
+            </tr>
+            <tr class="border-t border-white/5">
+              <td class="px-4 py-3 text-gray-400">4</td>
+              <td class="px-4 py-3 font-bold">نورة خالد السبيعي</td>
+              <td class="px-4 py-3"><span class="bg-yellow-500/20 text-yellow-400 px-3 py-1 rounded-full text-xs font-bold">متأخر</span></td>
+              <td class="px-4 py-3 text-gray-400">تأخر 15 دقيقة</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="flex justify-end mt-4">
+        <button class="bg-gradient-to-r from-gold-500 to-gold-600 text-navy-900 px-6 py-2.5 rounded-xl font-bold hover:shadow-lg transition">حفظ التسجيل</button>
+      </div>
+    </div>`;
+}
+
+function getGradesPage() {
+  return `
+    <div class="mb-6"><h2 class="text-2xl font-black">الدرجات والتقييم</h2><p class="text-gray-400">إدخال ومتابعة درجات الطلاب</p></div>
+    <div class="bg-white/5 rounded-2xl p-6 border border-white/10 mb-6">
+      <div class="flex justify-between items-center mb-4">
+        <h3 class="font-bold">درجات الفصل الدراسي الأول</h3>
+        <div class="flex gap-2">
+          <select class="bg-white/5 border border-white/10 rounded-xl px-4 py-2 text-white"><option class="bg-navy-800">الصف الثالث متوسط</option></select>
+          <select class="bg-white/5 border border-white/10 rounded-xl px-4 py-2 text-white"><option class="bg-navy-800">الرياضيات</option></select>
+        </div>
+      </div>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm">
+          <thead class="bg-white/5 text-gray-400">
+            <tr><th class="px-4 py-3 text-right">#</th><th class="px-4 py-3 text-right">الاسم</th><th class="px-4 py-3 text-right">الواجبات</th><th class="px-4 py-3 text-right">المشاركة</th><th class="px-4 py-3 text-right">اختبار نصفي</th><th class="px-4 py-3 text-right">اختبار نهائي</th><th class="px-4 py-3 text-right">المجموع</th></tr>
+          </thead>
+          <tbody>
+            <tr class="border-t border-white/5">
+              <td class="px-4 py-3 text-gray-400">1</td>
+              <td class="px-4 py-3 font-bold">خالد أحمد العتيبي</td>
+              <td class="px-4 py-3 text-center"><input type="number" value="18" class="w-16 bg-white/5 border border-white/10 rounded-lg px-2 py-1 text-center text-white focus:outline-none focus:border-gold-500"></td>
+              <td class="px-4 py-3 text-center"><input type="number" value="20" class="w-16 bg-white/5 border border-white/10 rounded-lg px-2 py-1 text-center text-white focus:outline-none focus:border-gold-500"></td>
+              <td class="px-4 py-3 text-center"><input type="number" value="22" class="w-16 bg-white/5 border border-white/10 rounded-lg px-2 py-1 text-center text-white focus:outline-none focus:border-gold-500"></td>
+              <td class="px-4 py-3 text-center"><input type="number" value="35" class="w-16 bg-white/5 border border-white/10 rounded-lg px-2 py-1 text-center text-white focus:outline-none focus:border-gold-500"></td>
+              <td class="px-4 py-3 text-center font-bold text-gold-400">95</td>
+            </tr>
+            <tr class="border-t border-white/5">
+              <td class="px-4 py-3 text-gray-400">2</td>
+              <td class="px-4 py-3 font-bold">فاطمة سعد الشمري</td>
+              <td class="px-4 py-3 text-center"><input type="number" value="17" class="w-16 bg-white/5 border border-white/10 rounded-lg px-2 py-1 text-center text-white focus:outline-none focus:border-gold-500"></td>
+              <td class="px-4 py-3 text-center"><input type="number" value="19" class="w-16 bg-white/5 border border-white/10 rounded-lg px-2 py-1 text-center text-white focus:outline-none focus:border-gold-500"></td>
+              <td class="px-4 py-3 text-center"><input type="number" value="20" class="w-16 bg-white/5 border border-white/10 rounded-lg px-2 py-1 text-center text-white focus:outline-none focus:border-gold-500"></td>
+              <td class="px-4 py-3 text-center"><input type="number" value="32" class="w-16 bg-white/5 border border-white/10 rounded-lg px-2 py-1 text-center text-white focus:outline-none focus:border-gold-500"></td>
+              <td class="px-4 py-3 text-center font-bold text-gold-400">88</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="flex justify-end mt-4">
+        <button class="bg-gradient-to-r from-gold-500 to-gold-600 text-navy-900 px-6 py-2.5 rounded-xl font-bold hover:shadow-lg transition">حفظ الدرجات</button>
+      </div>
+    </div>`;
+}
+
+function getSchedulePage() {
+  return `
+    <div class="mb-6"><h2 class="text-2xl font-black">الجدول الدراسي</h2><p class="text-gray-400">الجدول الأسبوعي للحصص الدراسية</p></div>
+    <div class="bg-white/5 rounded-2xl p-6 border border-white/10 overflow-x-auto">
+      <table class="w-full text-sm min-w-[800px]">
+        <thead class="bg-white/5 text-gray-400">
+          <tr><th class="px-4 py-3 text-right">الحصة / اليوم</th><th class="px-4 py-3 text-center">الأحد</th><th class="px-4 py-3 text-center">الإثنين</th><th class="px-4 py-3 text-center">الثلاثاء</th><th class="px-4 py-3 text-center">الأربعاء</th><th class="px-4 py-3 text-center">الخميس</th></tr>
+        </thead>
+        <tbody>
+          <tr class="border-t border-white/5">
+            <td class="px-4 py-3 font-bold">الحصة الأولى<br><span class="text-gray-500 text-xs">7:30 - 8:15</span></td>
+            <td class="px-4 py-3 text-center"><div class="bg-blue-500/20 rounded-lg p-2"><p class="font-bold text-blue-400">رياضيات</p><p class="text-gray-400 text-xs">أ. أحمد</p></div></td>
+            <td class="px-4 py-3 text-center"><div class="bg-green-500/20 rounded-lg p-2"><p class="font-bold text-green-400">علوم</p><p class="text-gray-400 text-xs">أ. محمد</p></div></td>
+            <td class="px-4 py-3 text-center"><div class="bg-purple-500/20 rounded-lg p-2"><p class="font-bold text-purple-400">عربي</p><p class="text-gray-400 text-xs">أ. سارة</p></div></td>
+            <td class="px-4 py-3 text-center"><div class="bg-blue-500/20 rounded-lg p-2"><p class="font-bold text-blue-400">رياضيات</p><p class="text-gray-400 text-xs">أ. أحمد</p></div></td>
+            <td class="px-4 py-3 text-center"><div class="bg-gold-500/20 rounded-lg p-2"><p class="font-bold text-gold-400">إنجليزي</p><p class="text-gray-400 text-xs">أ. خالد</p></div></td>
+          </tr>
+          <tr class="border-t border-white/5">
+            <td class="px-4 py-3 font-bold">الحصة الثانية<br><span class="text-gray-500 text-xs">8:15 - 9:00</span></td>
+            <td class="px-4 py-3 text-center"><div class="bg-purple-500/20 rounded-lg p-2"><p class="font-bold text-purple-400">عربي</p><p class="text-gray-400 text-xs">أ. سارة</p></div></td>
+            <td class="px-4 py-3 text-center"><div class="bg-blue-500/20 rounded-lg p-2"><p class="font-bold text-blue-400">رياضيات</p><p class="text-gray-400 text-xs">أ. أحمد</p></div></td>
+            <td class="px-4 py-3 text-center"><div class="bg-green-500/20 rounded-lg p-2"><p class="font-bold text-green-400">علوم</p><p class="text-gray-400 text-xs">أ. محمد</p></div></td>
+            <td class="px-4 py-3 text-center"><div class="bg-gold-500/20 rounded-lg p-2"><p class="font-bold text-gold-400">إنجليزي</p><p class="text-gray-400 text-xs">أ. خالد</p></div></td>
+            <td class="px-4 py-3 text-center"><div class="bg-purple-500/20 rounded-lg p-2"><p class="font-bold text-purple-400">عربي</p><p class="text-gray-400 text-xs">أ. سارة</p></div></td>
+          </tr>
+          <tr class="border-t border-white/5">
+            <td class="px-4 py-3 font-bold text-gray-400" colspan="6">استراحة (9:00 - 9:20)</td>
+          </tr>
+          <tr class="border-t border-white/5">
+            <td class="px-4 py-3 font-bold">الحصة الثالثة<br><span class="text-gray-500 text-xs">9:20 - 10:05</span></td>
+            <td class="px-4 py-3 text-center"><div class="bg-green-500/20 rounded-lg p-2"><p class="font-bold text-green-400">علوم</p><p class="text-gray-400 text-xs">أ. محمد</p></div></td>
+            <td class="px-4 py-3 text-center"><div class="bg-purple-500/20 rounded-lg p-2"><p class="font-bold text-purple-400">عربي</p><p class="text-gray-400 text-xs">أ. سارة</p></div></td>
+            <td class="px-4 py-3 text-center"><div class="bg-gold-500/20 rounded-lg p-2"><p class="font-bold text-gold-400">إنجليزي</p><p class="text-gray-400 text-xs">أ. خالد</p></div></td>
+            <td class="px-4 py-3 text-center"><div class="bg-green-500/20 rounded-lg p-2"><p class="font-bold text-green-400">علوم</p><p class="text-gray-400 text-xs">أ. محمد</p></div></td>
+            <td class="px-4 py-3 text-center"><div class="bg-blue-500/20 rounded-lg p-2"><p class="font-bold text-blue-400">رياضيات</p><p class="text-gray-400 text-xs">أ. أحمد</p></div></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>`;
+}
+
+function getMessagesPage() {
+  return `
+    <div class="mb-6"><h2 class="text-2xl font-black">الرسائل</h2><p class="text-gray-400">التواصل مع المعلمين والإدارة</p></div>
+    <div class="grid lg:grid-cols-3 gap-4 h-[600px]">
+      <div class="bg-white/5 rounded-2xl border border-white/10 overflow-hidden flex flex-col">
+        <div class="p-4 border-b border-white/10"><h3 class="font-bold">المحادثات</h3></div>
+        <div class="flex-1 overflow-y-auto p-2 space-y-1">
+          <div class="flex items-center gap-3 p-3 bg-white/5 rounded-xl cursor-pointer hover:bg-white/10 transition">
+            <div class="w-12 h-12 bg-gradient-to-br from-blue-400 to-blue-600 rounded-full flex items-center justify-center text-white font-bold">أ م</div>
+            <div class="flex-1"><p class="font-bold text-sm">أ. أحمد محمود</p><p class="text-gray-400 text-xs truncate">مرحباً، أريد متابعة مستوى ابني...</p></div>
+            <span class="text-gray-500 text-xs">10:30</span>
+          </div>
+          <div class="flex items-center gap-3 p-3 rounded-xl cursor-pointer hover:bg-white/5 transition">
+            <div class="w-12 h-12 bg-gradient-to-br from-purple-400 to-purple-600 rounded-full flex items-center justify-center text-white font-bold">س ع</div>
+            <div class="flex-1"><p class="font-bold text-sm">أ. سارة عبدالله</p><p class="text-gray-400 text-xs truncate">تم تسليم الواجب بنجاح...</p></div>
+            <span class="text-gray-500 text-xs">أمس</span>
+          </div>
+          <div class="flex items-center gap-3 p-3 rounded-xl cursor-pointer hover:bg-white/5 transition">
+            <div class="w-12 h-12 bg-gradient-to-br from-green-400 to-green-600 rounded-full flex items-center justify-center text-white font-bold">إد</div>
+            <div class="flex-1"><p class="font-bold text-sm">إدارة المدرسة</p><p class="text-gray-400 text-xs truncate">تذكير: اجتماع أولياء الأمور...</p></div>
+            <span class="text-gray-500 text-xs">أمس</span>
+          </div>
+        </div>
+      </div>
+      <div class="lg:col-span-2 bg-white/5 rounded-2xl border border-white/10 overflow-hidden flex flex-col">
+        <div class="p-4 border-b border-white/10 flex items-center gap-3">
+          <div class="w-10 h-10 bg-gradient-to-br from-blue-400 to-blue-600 rounded-full flex items-center justify-center text-white font-bold text-sm">أ م</div>
+          <div><p class="font-bold text-sm">أ. أحمد محمود</p><p class="text-green-400 text-xs">متصل الآن</p></div>
+        </div>
+        <div class="flex-1 overflow-y-auto p-4 space-y-3">
+          <div class="flex justify-start"><div class="bg-white/10 rounded-2xl rounded-tr-sm px-4 py-3 max-w-[70%]"><p class="text-sm">مرحباً أستاذ أحمد، أريد الاستفسار عن مستوى ابني خالد في مادة الرياضيات.</p><p class="text-gray-500 text-xs mt-1">10:30 ص</p></div></div>
+          <div class="flex justify-end"><div class="bg-gradient-to-r from-gold-500 to-gold-600 text-navy-900 rounded-2xl rounded-tl-sm px-4 py-3 max-w-[70%]"><p class="text-sm font-bold">مرحباً بك، خالد يتميز في الرياضيات ويحصل على درجات ممتازة. ننصحك بتحفيزه على المشاركة أكثر في الفصل.</p><p class="text-navy-800 text-xs mt-1 font-bold">10:32 ص</p></div></div>
+          <div class="flex justify-start"><div class="bg-white/10 rounded-2xl rounded-tr-sm px-4 py-3 max-w-[70%]"><p class="text-sm">شكراً جزيلاً على المتابعة. هل هناك واجبات إضافية يمكنه العمل عليها؟</p><p class="text-gray-500 text-xs mt-1">10:35 ص</p></div></div>
+        </div>
+        <div class="p-4 border-t border-white/10">
+          <div class="flex gap-2">
+            <input type="text" placeholder="اكتب رسالتك..." class="flex-1 bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white placeholder-gray-500 focus:outline-none focus:border-gold-500">
+            <button class="w-12 h-12 bg-gradient-to-r from-gold-500 to-gold-600 text-navy-900 rounded-xl flex items-center justify-center hover:shadow-lg transition"><i class="fas fa-paper-plane"></i></button>
+          </div>
+        </div>
+      </div>
+    </div>`;
+}
+
+function getGenericPage(title, icon) {
+  return `
+    <div class="flex flex-col items-center justify-center h-96 text-center">
+      <div class="w-24 h-24 bg-white/5 rounded-2xl flex items-center justify-center mb-6">
+        <i class="fas ${icon} text-gold-400 text-4xl"></i>
+      </div>
+      <h2 class="text-2xl font-black mb-2">${title}</h2>
+      <p class="text-gray-400">هذه الصفحة قيد التطوير. سيتم إضافة المحتوى قريباً.</p>
+    </div>`;
+}
+
+function initCharts() {
+  const studentsCtx = document.getElementById('studentsChart');
+  if (studentsCtx) {
+    new Chart(studentsCtx, {
+      type: 'doughnut',
+      data: {
+        labels: ['ابتدائي', 'متوسط', 'ثانوي'],
+        datasets: [{
+          data: [1200, 980, 667],
+          backgroundColor: ['#FBBF24', '#3B82F6', '#A855F7'],
+          borderWidth: 0
+        }]
+      },
+      options: {
+        responsive: true,
+        plugins: { legend: { position: 'bottom', labels: { color: '#9CA3AF', font: { family: 'Tajawal' } } } }
+      }
+    });
+  }
+
+  const attendanceCtx = document.getElementById('attendanceChart');
+  if (attendanceCtx) {
+    new Chart(attendanceCtx, {
+      type: 'line',
+      data: {
+        labels: ['سبت', 'أحد', 'إثنين', 'ثلاثاء', 'أربعاء', 'خميس'],
+        datasets: [{
+          label: 'نسبة الحضور',
+          data: [96, 94, 97, 95, 98, 93],
+          borderColor: '#FBBF24',
+          backgroundColor: 'rgba(251, 191, 36, 0.1)',
+          tension: 0.4,
+          fill: true
+        }]
+      },
+      options: {
+        responsive: true,
+        plugins: { legend: { display: false } },
+        scales: {
+          y: { beginAtZero: false, min: 80, max: 100, ticks: { color: '#9CA3AF' }, grid: { color: 'rgba(255,255,255,0.05)' } },
+          x: { ticks: { color: '#9CA3AF' }, grid: { color: 'rgba(255,255,255,0.05)' } }
+        }
+      }
+    });
+  }
+}
+
+</script>
+</body>
+</html>
+
+function getMyClassesPage() {
+  return `
+    <div class="mb-6"><h2 class="text-2xl font-black">فصولي الدراسية</h2><p class="text-gray-400">الفصول التي أدرسها هذا الفصل</p></div>
+    <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
+      <div class="bg-white/5 rounded-2xl p-6 border border-white/10 hover:border-gold-500/30 transition">
+        <div class="flex justify-between items-start mb-4">
+          <div class="w-14 h-14 bg-gradient-to-br from-gold-400 to-gold-600 rounded-xl flex items-center justify-center text-navy-900 font-black text-lg">1أ</div>
+          <span class="bg-gold-500/20 text-gold-400 px-3 py-1 rounded-full text-xs font-bold">28 طالب</span>
+        </div>
+        <h3 class="font-bold text-lg mb-1">الصف الأول ابتدائي</h3>
+        <p class="text-gray-400 text-sm mb-3">الرياضيات - الفترة الصباحية</p>
+        <div class="flex gap-2">
+          <button class="flex-1 bg-white/5 border border-white/10 rounded-xl py-2 text-sm font-bold hover:bg-white/10 transition">الحضور</button>
+          <button class="flex-1 bg-white/5 border border-white/10 rounded-xl py-2 text-sm font-bold hover:bg-white/10 transition">الدرجات</button>
+        </div>
+      </div>
+      <div class="bg-white/5 rounded-2xl p-6 border border-white/10 hover:border-gold-500/30 transition">
+        <div class="flex justify-between items-start mb-4">
+          <div class="w-14 h-14 bg-gradient-to-br from-blue-400 to-blue-600 rounded-xl flex items-center justify-center text-white font-black text-lg">3أ</div>
+          <span class="bg-blue-500/20 text-blue-400 px-3 py-1 rounded-full text-xs font-bold">26 طالب</span>
+        </div>
+        <h3 class="font-bold text-lg mb-1">الصف الثالث متوسط</h3>
+        <p class="text-gray-400 text-sm mb-3">الرياضيات - الفترة المسائية</p>
+        <div class="flex gap-2">
+          <button class="flex-1 bg-white/5 border border-white/10 rounded-xl py-2 text-sm font-bold hover:bg-white/10 transition">الحضور</button>
+          <button class="flex-1 bg-white/5 border border-white/10 rounded-xl py-2 text-sm font-bold hover:bg-white/10 transition">الدرجات</button>
+        </div>
+      </div>
+      <div class="bg-white/5 rounded-2xl p-6 border border-white/10 hover:border-gold-500/30 transition">
+        <div class="flex justify-between items-start mb-4">
+          <div class="w-14 h-14 bg-gradient-to-br from-purple-400 to-purple-600 rounded-xl flex items-center justify-center text-white font-black text-lg">2ث</div>
+          <span class="bg-purple-500/20 text-purple-400 px-3 py-1 rounded-full text-xs font-bold">24 طالب</span>
+        </div>
+        <h3 class="font-bold text-lg mb-1">الصف الثاني ثانوي</h3>
+        <p class="text-gray-400 text-sm mb-3">الرياضيات - الفترة الصباحية</p>
+        <div class="flex gap-2">
+          <button class="flex-1 bg-white/5 border border-white/10 rounded-xl py-2 text-sm font-bold hover:bg-white/10 transition">الحضور</button>
+          <button class="flex-1 bg-white/5 border border-white/10 rounded-xl py-2 text-sm font-bold hover:bg-white/10 transition">الدرجات</button>
+        </div>
+      </div>
+    </div>`;
+}
+
+function getHomeworkPage() {
+  return `
+    <div class="mb-6 flex justify-between items-center">
+      <div><h2 class="text-2xl font-black">الواجبات الدراسية</h2><p class="text-gray-400">إدارة وتوزيع الواجبات على الطلاب</p></div>
+      <button class="bg-gradient-to-r from-gold-500 to-gold-600 text-navy-900 px-6 py-2.5 rounded-xl font-bold hover:shadow-lg transition flex items-center gap-2"><i class="fas fa-plus"></i> واجب جديد</button>
+    </div>
+    <div class="space-y-4">
+      <div class="bg-white/5 rounded-2xl p-6 border border-white/10">
+        <div class="flex justify-between items-start mb-3">
+          <div class="flex items-center gap-3">
+            <div class="w-12 h-12 bg-blue-500/20 rounded-xl flex items-center justify-center"><i class="fas fa-book text-blue-400 text-xl"></i></div>
+            <div><h3 class="font-bold">واجب الرياضيات - الصف الثالث متوسط</h3><p class="text-gray-400 text-sm">تاريخ التسليم: 2026-07-20</p></div>
+          </div>
+          <span class="bg-green-500/20 text-green-400 px-3 py-1 rounded-full text-xs font-bold">نشط</span>
+        </div>
+        <p class="text-gray-300 mb-4">حل تمارين الكتاب صفحة 45-47 (القسم 3.2)</p>
+        <div class="flex justify-between items-center">
+          <span class="text-gray-500 text-sm">تم التسليم: 18/26</span>
+          <div class="flex gap-2">
+            <button class="text-blue-400 hover:text-blue-300 text-sm font-bold"><i class="fas fa-edit"></i> تعديل</button>
+            <button class="text-red-400 hover:text-red-300 text-sm font-bold"><i class="fas fa-trash"></i> حذف</button>
+          </div>
+        </div>
+      </div>
+      <div class="bg-white/5 rounded-2xl p-6 border border-white/10">
+        <div class="flex justify-between items-start mb-3">
+          <div class="flex items-center gap-3">
+            <div class="w-12 h-12 bg-purple-500/20 rounded-xl flex items-center justify-center"><i class="fas fa-book text-purple-400 text-xl"></i></div>
+            <div><h3 class="font-bold">واجب الرياضيات - الصف الثاني ثانوي</h3><p class="text-gray-400 text-sm">تاريخ التسليم: 2026-07-18</p></div>
+          </div>
+          <span class="bg-yellow-500/20 text-yellow-400 px-3 py-1 rounded-full text-xs font-bold">قريب</span>
+        </div>
+        <p class="text-gray-300 mb-4">حل تمارين التفاضل والتكامل - الفصل 5</p>
+        <div class="flex justify-between items-center">
+          <span class="text-gray-500 text-sm">تم التسليم: 12/24</span>
+          <div class="flex gap-2">
+            <button class="text-blue-400 hover:text-blue-300 text-sm font-bold"><i class="fas fa-edit"></i> تعديل</button>
+            <button class="text-red-400 hover:text-red-300 text-sm font-bold"><i class="fas fa-trash"></i> حذف</button>
+          </div>
+        </div>
+      </div>
+    </div>`;
+}
+
+function getChildrenPage() {
+  return `
+    <div class="mb-6"><h2 class="text-2xl font-black">أبنائي</h2><p class="text-gray-400">متابعة أبنائك الدراسية</p></div>
+    <div class="grid md:grid-cols-2 gap-4">
+      <div class="bg-white/5 rounded-2xl p-6 border border-white/10 hover:border-gold-500/30 transition">
+        <div class="flex items-center gap-4 mb-4">
+          <div class="w-16 h-16 bg-gradient-to-br from-blue-400 to-blue-600 rounded-2xl flex items-center justify-center text-white text-2xl font-black">خ</div>
+          <div><h3 class="font-bold text-lg">خالد أحمد العتيبي</h3><p class="text-gold-400 text-sm">الصف الثالث ثانوي - شعبة 3أ</p></div>
+        </div>
+        <div class="grid grid-cols-3 gap-3 mb-4">
+          <div class="bg-white/5 rounded-xl p-3 text-center"><div class="text-2xl font-black text-gold-400">92%</div><div class="text-gray-400 text-xs">المعدل</div></div>
+          <div class="bg-white/5 rounded-xl p-3 text-center"><div class="text-2xl font-black text-green-400">98%</div><div class="text-gray-400 text-xs">الحضور</div></div>
+          <div class="bg-white/5 rounded-xl p-3 text-center"><div class="text-2xl font-black text-blue-400">5</div><div class="text-gray-400 text-xs">الواجبات</div></div>
+        </div>
+        <div class="flex gap-2">
+          <button class="flex-1 bg-white/5 border border-white/10 rounded-xl py-2 text-sm font-bold hover:bg-white/10 transition">الدرجات</button>
+          <button class="flex-1 bg-white/5 border border-white/10 rounded-xl py-2 text-sm font-bold hover:bg-white/10 transition">الحضور</button>
+          <button class="flex-1 bg-white/5 border border-white/10 rounded-xl py-2 text-sm font-bold hover:bg-white/10 transition">الجدول</button>
+        </div>
+      </div>
+      <div class="bg-white/5 rounded-2xl p-6 border border-white/10 hover:border-gold-500/30 transition">
+        <div class="flex items-center gap-4 mb-4">
+          <div class="w-16 h-16 bg-gradient-to-br from-purple-400 to-purple-600 rounded-2xl flex items-center justify-center text-white text-2xl font-black">ف</div>
+          <div><h3 class="font-bold text-lg">فاطمة أحمد العتيبي</h3><p class="text-gold-400 text-sm">الصف الأول متوسط - شعبة 1ب</p></div>
+        </div>
+        <div class="grid grid-cols-3 gap-3 mb-4">
+          <div class="bg-white/5 rounded-xl p-3 text-center"><div class="text-2xl font-black text-gold-400">88%</div><div class="text-gray-400 text-xs">المعدل</div></div>
+          <div class="bg-white/5 rounded-xl p-3 text-center"><div class="text-2xl font-black text-green-400">95%</div><div class="text-gray-400 text-xs">الحضور</div></div>
+          <div class="bg-white/5 rounded-xl p-3 text-center"><div class="text-2xl font-black text-blue-400">3</div><div class="text-gray-400 text-xs">الواجبات</div></div>
+        </div>
+        <div class="flex gap-2">
+          <button class="flex-1 bg-white/5 border border-white/10 rounded-xl py-2 text-sm font-bold hover:bg-white/10 transition">الدرجات</button>
+          <button class="flex-1 bg-white/5 border border-white/10 rounded-xl py-2 text-sm font-bold hover:bg-white/10 transition">الحضور</button>
+          <button class="flex-1 bg-white/5 border border-white/10 rounded-xl py-2 text-sm font-bold hover:bg-white/10 transition">الجدول</button>
+        </div>
+      </div>
+    </div>`;
+}
+
+function getPaymentsPage() {
+  return `
+    <div class="mb-6"><h2 class="text-2xl font-black">الرسوم الدراسية</h2><p class="text-gray-400">متابعة الرسوم والمدفوعات</p></div>
+    <div class="grid md:grid-cols-3 gap-4 mb-6">
+      <div class="bg-gradient-to-br from-green-500/20 to-green-600/10 rounded-2xl p-6 border border-green-500/20">
+        <i class="fas fa-check-circle text-green-400 text-2xl mb-3"></i>
+        <div class="text-3xl font-black text-green-400">25,000 ر.س</div><div class="text-gray-400 text-sm">المبلغ المدفوع</div>
+      </div>
+      <div class="bg-gradient-to-br from-red-500/20 to-red-600/10 rounded-2xl p-6 border border-red-500/20">
+        <i class="fas fa-exclamation-circle text-red-400 text-2xl mb-3"></i>
+        <div class="text-3xl font-black text-red-400">12,500 ر.س</div><div class="text-gray-400 text-sm">المبلغ المتبقي</div>
+      </div>
+      <div class="bg-gradient-to-br from-gold-500/20 to-gold-600/10 rounded-2xl p-6 border border-gold-500/20">
+        <i class="fas fa-wallet text-gold-400 text-2xl mb-3"></i>
+        <div class="text-3xl font-black text-gold-400">37,500 ر.س</div><div class="text-gray-400 text-sm">إجمالي الرسوم</div>
+      </div>
+    </div>
+    <div class="bg-white/5 rounded-2xl p-6 border border-white/10">
+      <h3 class="font-bold mb-4">سجل المدفوعات</h3>
+      <div class="space-y-3">
+        <div class="flex justify-between items-center p-4 bg-white/5 rounded-xl">
+          <div class="flex items-center gap-3"><div class="w-10 h-10 bg-green-500/20 rounded-full flex items-center justify-center"><i class="fas fa-check text-green-400"></i></div><div><p class="font-bold">دفعة الفصل الأول</p><p class="text-gray-500 text-xs">2026-01-15</p></div></div>
+          <div class="text-left"><p class="font-bold text-green-400">12,500 ر.س</p><span class="text-xs text-gray-500">مدفوع</span></div>
+        </div>
+        <div class="flex justify-between items-center p-4 bg-white/5 rounded-xl">
+          <div class="flex items-center gap-3"><div class="w-10 h-10 bg-green-500/20 rounded-full flex items-center justify-center"><i class="fas fa-check text-green-400"></i></div><div><p class="font-bold">دفعة الفصل الثاني</p><p class="text-gray-500 text-xs">2026-04-15</p></div></div>
+          <div class="text-left"><p class="font-bold text-green-400">12,500 ر.س</p><span class="text-xs text-gray-500">مدفوع</span></div>
+        </div>
+        <div class="flex justify-between items-center p-4 bg-white/5 rounded-xl">
+          <div class="flex items-center gap-3"><div class="w-10 h-10 bg-red-500/20 rounded-full flex items-center justify-center"><i class="fas fa-clock text-red-400"></i></div><div><p class="font-bold">دفعة الفصل الثالث</p><p class="text-gray-500 text-xs">مستحق: 2026-07-15</p></div></div>
+          <div class="text-left"><p class="font-bold text-red-400">12,500 ر.س</p><span class="text-xs text-gray-500">غير مدفوع</span></div>
+        </div>
+      </div>
+    </div>`;
+}
+
+function getAnnouncementsPage() {
+  return `
+    <div class="mb-6"><h2 class="text-2xl font-black">التعاميم والإعلانات</h2><p class="text-gray-400">آخر الأخبار والتعاميم من المدرسة</p></div>
+    <div class="space-y-4">
+      <div class="bg-white/5 rounded-2xl p-6 border border-white/10 border-r-4 border-r-gold-500">
+        <div class="flex justify-between items-start mb-3">
+          <div class="flex items-center gap-3">
+            <div class="w-12 h-12 bg-gold-500/20 rounded-xl flex items-center justify-center"><i class="fas fa-bullhorn text-gold-400 text-xl"></i></div>
+            <div><h3 class="font-bold">بدء التسجيل للعام الدراسي الجديد</h3><p class="text-gray-400 text-sm">2026-07-10</p></div>
+          </div>
+          <span class="bg-red-500/20 text-red-400 px-3 py-1 rounded-full text-xs font-bold">مهم</span>
+        </div>
+        <p class="text-gray-300">يسر إدارة مدرسة الامتياز الإعلان عن فتح باب التسجيل للعام الدراسي 1448هـ. يرجى مراجعة إدارة القبول والتسجيل خلال أوقات الدوام الرسمي.</p>
+      </div>
+      <div class="bg-white/5 rounded-2xl p-6 border border-white/10 border-r-4 border-r-blue-500">
+        <div class="flex justify-between items-start mb-3">
+          <div class="flex items-center gap-3">
+            <div class="w-12 h-12 bg-blue-500/20 rounded-xl flex items-center justify-center"><i class="fas fa-calendar-alt text-blue-400 text-xl"></i></div>
+            <div><h3 class="font-bold">اجتماع أولياء الأمور</h3><p class="text-gray-400 text-sm">2026-07-08</p></div>
+          </div>
+          <span class="bg-blue-500/20 text-blue-400 px-3 py-1 rounded-full text-xs font-bold">فعالية</span>
+        </div>
+        <p class="text-gray-300">سيعقد اجتماع أولياء الأمور يوم الخميس القادم الساعة 6 مساءً في قاعة المدرسة الكبرى. نأمل الحضور في الموعد.</p>
+      </div>
+      <div class="bg-white/5 rounded-2xl p-6 border border-white/10 border-r-4 border-r-green-500">
+        <div class="flex justify-between items-start mb-3">
+          <div class="flex items-center gap-3">
+            <div class="w-12 h-12 bg-green-500/20 rounded-xl flex items-center justify-center"><i class="fas fa-trophy text-green-400 text-xl"></i></div>
+            <div><h3 class="font-bold">فوز المدرسة في مسابقة الإبداع العلمي</h3><p class="text-gray-400 text-sm">2026-07-05</p></div>
+          </div>
+          <span class="bg-green-500/20 text-green-400 px-3 py-1 rounded-full text-xs font-bold">إنجاز</span>
+        </div>
+        <p class="text-gray-300">تهنئ إدارة المدرسة الطلاب الفائزين في مسابقة الإبداع العلمي على مستوى المنطقة. نفتخر بإنجازاتكم!</p>
+      </div>
+    </div>`;
+}
+
+function getAttendancePage() {
+  return `
+    <div class="mb-6"><h2 class="text-2xl font-black">الحضور والغياب</h2><p class="text-gray-400">تسجيل ومتابعة حضور الطلاب</p></div>
+    <div class="bg-white/5 rounded-2xl p-6 border border-white/10 mb-6">
+      <div class="flex justify-between items-center mb-4">
+        <h3 class="font-bold">تسجيل الحضور اليومي</h3>
+        <div class="flex items-center gap-2">
+          <span class="text-gray-400 text-sm">التاريخ:</span>
+          <input type="date" value="2026-07-12" class="bg-white/5 border border-white/10 rounded-xl px-4 py-2 text-white focus:outline-none focus:border-gold-500">
+        </div>
+      </div>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm">
+          <thead class="bg-white/5 text-gray-400"><tr><th class="px-4 py-3 text-right">#</th><th class="px-4 py-3 text-right">الاسم</th><th class="px-4 py-3 text-right">الحالة</th><th class="px-4 py-3 text-right">ملاحظات</th></tr></thead>
+          <tbody>
+            <tr class="border-t border-white/5">
+              <td class="px-4 py-3 text-gray-400">1</td>
+              <td class="px-4 py-3 font-bold">خالد أحمد العتيبي</td>
+              <td class="px-4 py-3"><span class="bg-green-500/20 text-green-400 px-3 py-1 rounded-full text-xs font-bold">حاضر</span></td>
+              <td class="px-4 py-3 text-gray-400">-</td>
+            </tr>
+            <tr class="border-t border-white/5">
+              <td class="px-4 py-3 text-gray-400">2</td>
+              <td class="px-4 py-3 font-bold">فاطمة سعد الشمري</td>
+              <td class="px-4 py-3"><span class="bg-green-500/20 text-green-400 px-3 py-1 rounded-full text-xs font-bold">حاضر</span></td>
+              <td class="px-4 py-3 text-gray-400">-</td>
+            </tr>
+            <tr class="border-t border-white/5">
+              <td class="px-4 py-3 text-gray-400">3</td>
+              <td class="px-4 py-3 font-bold">عبدالله محمد الدوسري</td>
+              <td class="px-4 py-3"><span class="bg-red-500/20 text-red-400 px-3 py-1 rounded-full text-xs font-bold">غائب</span></td>
+              <td class="px-4 py-3 text-gray-400">إجازة مرضية</td>
+            </tr>
+            <tr class="border-t border-white/5">
+              <td class="px-4 py-3 text-gray-400">4</td>
+              <td class="px-4 py-3 font-bold">نورة خالد السبيعي</td>
+              <td class="px-4 py-3"><span class="bg-yellow-500/20 text-yellow-400 px-3 py-1 rounded-full text-xs font-bold">متأخر</span></td>
+              <td class="px-4 py-3 text-gray-400">تأخر 15 دقيقة</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="flex justify-end mt-4">
+        <button class="bg-gradient-to-r from-gold-500 to-gold-600 text-navy-900 px-6 py-2.5 rounded-xl font-bold hover:shadow-lg transition">حفظ التسجيل</button>
+      </div>
+    </div>`;
+}
+
+function getGradesPage() {
+  return `
+    <div class="mb-6"><h2 class="text-2xl font-black">الدرجات والتقييم</h2><p class="text-gray-400">إدخال ومتابعة درجات الطلاب</p></div>
+    <div class="bg-white/5 rounded-2xl p-6 border border-white/10 mb-6">
+      <div class="flex justify-between items-center mb-4">
+        <h3 class="font-bold">درجات الفصل الدراسي الأول</h3>
+        <div class="flex gap-2">
+          <select class="bg-white/5 border border-white/10 rounded-xl px-4 py-2 text-white"><option class="bg-navy-800">الصف الثالث متوسط</option></select>
+          <select class="bg-white/5 border border-white/10 rounded-xl px-4 py-2 text-white"><option class="bg-navy-800">الرياضيات</option></select>
+        </div>
+      </div>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm">
+          <thead class="bg-white/5 text-gray-400">
+            <tr><th class="px-4 py-3 text-right">#</th><th class="px-4 py-3 text-right">الاسم</th><th class="px-4 py-3 text-right">الواجبات</th><th class="px-4 py-3 text-right">المشاركة</th><th class="px-4 py-3 text-right">اختبار نصفي</th><th class="px-4 py-3 text-right">اختبار نهائي</th><th class="px-4 py-3 text-right">المجموع</th></tr>
+          </thead>
+          <tbody>
+            <tr class="border-t border-white/5">
+              <td class="px-4 py-3 text-gray-400">1</td>
+              <td class="px-4 py-3 font-bold">خالد أحمد العتيبي</td>
+              <td class="px-4 py-3 text-center"><input type="number" value="18" class="w-16 bg-white/5 border border-white/10 rounded-lg px-2 py-1 text-center text-white focus:outline-none focus:border-gold-500"></td>
+              <td class="px-4 py-3 text-center"><input type="number" value="20" class="w-16 bg-white/5 border border-white/10 rounded-lg px-2 py-1 text-center text-white focus:outline-none focus:border-gold-500"></td>
+              <td class="px-4 py-3 text-center"><input type="number" value="22" class="w-16 bg-white/5 border border-white/10 rounded-lg px-2 py-1 text-center text-white focus:outline-none focus:border-gold-500"></td>
+              <td class="px-4 py-3 text-center"><input type="number" value="35" class="w-16 bg-white/5 border border-white/10 rounded-lg px-2 py-1 text-center text-white focus:outline-none focus:border-gold-500"></td>
+              <td class="px-4 py-3 text-center font-bold text-gold-400">95</td>
+            </tr>
+            <tr class="border-t border-white/5">
+              <td class="px-4 py-3 text-gray-400">2</td>
+              <td class="px-4 py-3 font-bold">فاطمة سعد الشمري</td>
+              <td class="px-4 py-3 text-center"><input type="number" value="17" class="w-16 bg-white/5 border border-white/10 rounded-lg px-2 py-1 text-center text-white focus:outline-none focus:border-gold-500"></td>
+              <td class="px-4 py-3 text-center"><input type="number" value="19" class="w-16 bg-white/5 border border-white/10 rounded-lg px-2 py-1 text-center text-white focus:outline-none focus:border-gold-500"></td>
+              <td class="px-4 py-3 text-center"><input type="number" value="20" class="w-16 bg-white/5 border border-white/10 rounded-lg px-2 py-1 text-center text-white focus:outline-none focus:border-gold-500"></td>
+              <td class="px-4 py-3 text-center"><input type="number" value="32" class="w-16 bg-white/5 border border-white/10 rounded-lg px-2 py-1 text-center text-white focus:outline-none focus:border-gold-500"></td>
+              <td class="px-4 py-3 text-center font-bold text-gold-400">88</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="flex justify-end mt-4">
+        <button class="bg-gradient-to-r from-gold-500 to-gold-600 text-navy-900 px-6 py-2.5 rounded-xl font-bold hover:shadow-lg transition">حفظ الدرجات</button>
+      </div>
+    </div>`;
+}
+
+function getSchedulePage() {
+  return `
+    <div class="mb-6"><h2 class="text-2xl font-black">الجدول الدراسي</h2><p class="text-gray-400">الجدول الأسبوعي للحصص الدراسية</p></div>
+    <div class="bg-white/5 rounded-2xl p-6 border border-white/10 overflow-x-auto">
+      <table class="w-full text-sm min-w-[800px]">
+        <thead class="bg-white/5 text-gray-400">
+          <tr><th class="px-4 py-3 text-right">الحصة / اليوم</th><th class="px-4 py-3 text-center">الأحد</th><th class="px-4 py-3 text-center">الإثنين</th><th class="px-4 py-3 text-center">الثلاثاء</th><th class="px-4 py-3 text-center">الأربعاء</th><th class="px-4 py-3 text-center">الخميس</th></tr>
+        </thead>
+        <tbody>
+          <tr class="border-t border-white/5">
+            <td class="px-4 py-3 font-bold">الحصة الأولى<br><span class="text-gray-500 text-xs">7:30 - 8:15</span></td>
+            <td class="px-4 py-3 text-center"><div class="bg-blue-500/20 rounded-lg p-2"><p class="font-bold text-blue-400">رياضيات</p><p class="text-gray-400 text-xs">أ. أحمد</p></div></td>
+            <td class="px-4 py-3 text-center"><div class="bg-green-500/20 rounded-lg p-2"><p class="font-bold text-green-400">علوم</p><p class="text-gray-400 text-xs">أ. محمد</p></div></td>
+            <td class="px-4 py-3 text-center"><div class="bg-purple-500/20 rounded-lg p-2"><p class="font-bold text-purple-400">عربي</p><p class="text-gray-400 text-xs">أ. سارة</p></div></td>
+            <td class="px-4 py-3 text-center"><div class="bg-blue-500/20 rounded-lg p-2"><p class="font-bold text-blue-400">رياضيات</p><p class="text-gray-400 text-xs">أ. أحمد</p></div></td>
+            <td class="px-4 py-3 text-center"><div class="bg-gold-500/20 rounded-lg p-2"><p class="font-bold text-gold-400">إنجليزي</p><p class="text-gray-400 text-xs">أ. خالد</p></div></td>
+          </tr>
+          <tr class="border-t border-white/5">
+            <td class="px-4 py-3 font-bold">الحصة الثانية<br><span class="text-gray-500 text-xs">8:15 - 9:00</span></td>
+            <td class="px-4 py-3 text-center"><div class="bg-purple-500/20 rounded-lg p-2"><p class="font-bold text-purple-400">عربي</p><p class="text-gray-400 text-xs">أ. سارة</p></div></td>
+            <td class="px-4 py-3 text-center"><div class="bg-blue-500/20 rounded-lg p-2"><p class="font-bold text-blue-400">رياضيات</p><p class="text-gray-400 text-xs">أ. أحمد</p></div></td>
+            <td class="px-4 py-3 text-center"><div class="bg-green-500/20 rounded-lg p-2"><p class="font-bold text-green-400">علوم</p><p class="text-gray-400 text-xs">أ. محمد</p></div></td>
+            <td class="px-4 py-3 text-center"><div class="bg-gold-500/20 rounded-lg p-2"><p class="font-bold text-gold-400">إنجليزي</p><p class="text-gray-400 text-xs">أ. خالد</p></div></td>
+            <td class="px-4 py-3 text-center"><div class="bg-purple-500/20 rounded-lg p-2"><p class="font-bold text-purple-400">عربي</p><p class="text-gray-400 text-xs">أ. سارة</p></div></td>
+          </tr>
+          <tr class="border-t border-white/5">
+            <td class="px-4 py-3 font-bold text-gray-400" colspan="6">استراحة (9:00 - 9:20)</td>
+          </tr>
+          <tr class="border-t border-white/5">
+            <td class="px-4 py-3 font-bold">الحصة الثالثة<br><span class="text-gray-500 text-xs">9:20 - 10:05</span></td>
+            <td class="px-4 py-3 text-center"><div class="bg-green-500/20 rounded-lg p-2"><p class="font-bold text-green-400">علوم</p><p class="text-gray-400 text-xs">أ. محمد</p></div></td>
+            <td class="px-4 py-3 text-center"><div class="bg-purple-500/20 rounded-lg p-2"><p class="font-bold text-purple-400">عربي</p><p class="text-gray-400 text-xs">أ. سارة</p></div></td>
+            <td class="px-4 py-3 text-center"><div class="bg-gold-500/20 rounded-lg p-2"><p class="font-bold text-gold-400">إنجليزي</p><p class="text-gray-400 text-xs">أ. خالد</p></div></td>
+            <td class="px-4 py-3 text-center"><div class="bg-green-500/20 rounded-lg p-2"><p class="font-bold text-green-400">علوم</p><p class="text-gray-400 text-xs">أ. محمد</p></div></td>
+            <td class="px-4 py-3 text-center"><div class="bg-blue-500/20 rounded-lg p-2"><p class="font-bold text-blue-400">رياضيات</p><p class="text-gray-400 text-xs">أ. أحمد</p></div></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>`;
+}
+
+function getMessagesPage() {
+  return `
+    <div class="mb-6"><h2 class="text-2xl font-black">الرسائل</h2><p class="text-gray-400">التواصل مع المعلمين والإدارة</p></div>
+    <div class="grid lg:grid-cols-3 gap-4 h-[600px]">
+      <div class="bg-white/5 rounded-2xl border border-white/10 overflow-hidden flex flex-col">
+        <div class="p-4 border-b border-white/10"><h3 class="font-bold">المحادثات</h3></div>
+        <div class="flex-1 overflow-y-auto p-2 space-y-1">
+          <div class="flex items-center gap-3 p-3 bg-white/5 rounded-xl cursor-pointer hover:bg-white/10 transition">
+            <div class="w-12 h-12 bg-gradient-to-br from-blue-400 to-blue-600 rounded-full flex items-center justify-center text-white font-bold">أ م</div>
+            <div class="flex-1"><p class="font-bold text-sm">أ. أحمد محمود</p><p class="text-gray-400 text-xs truncate">مرحباً، أريد متابعة مستوى ابني...</p></div>
+            <span class="text-gray-500 text-xs">10:30</span>
+          </div>
+          <div class="flex items-center gap-3 p-3 rounded-xl cursor-pointer hover:bg-white/5 transition">
+            <div class="w-12 h-12 bg-gradient-to-br from-purple-400 to-purple-600 rounded-full flex items-center justify-center text-white font-bold">س ع</div>
+            <div class="flex-1"><p class="font-bold text-sm">أ. سارة عبدالله</p><p class="text-gray-400 text-xs truncate">تم تسليم الواجب بنجاح...</p></div>
+            <span class="text-gray-500 text-xs">أمس</span>
+          </div>
+          <div class="flex items-center gap-3 p-3 rounded-xl cursor-pointer hover:bg-white/5 transition">
+            <div class="w-12 h-12 bg-gradient-to-br from-green-400 to-green-600 rounded-full flex items-center justify-center text-white font-bold">إد</div>
+            <div class="flex-1"><p class="font-bold text-sm">إدارة المدرسة</p><p class="text-gray-400 text-xs truncate">تذكير: اجتماع أولياء الأمور...</p></div>
+            <span class="text-gray-500 text-xs">أمس</span>
+          </div>
+        </div>
+      </div>
+      <div class="lg:col-span-2 bg-white/5 rounded-2xl border border-white/10 overflow-hidden flex flex-col">
+        <div class="p-4 border-b border-white/10 flex items-center gap-3">
+          <div class="w-10 h-10 bg-gradient-to-br from-blue-400 to-blue-600 rounded-full flex items-center justify-center text-white font-bold text-sm">أ م</div>
+          <div><p class="font-bold text-sm">أ. أحمد محمود</p><p class="text-green-400 text-xs">متصل الآن</p></div>
+        </div>
+        <div class="flex-1 overflow-y-auto p-4 space-y-3">
+          <div class="flex justify-start"><div class="bg-white/10 rounded-2xl rounded-tr-sm px-4 py-3 max-w-[70%]"><p class="text-sm">مرحباً أستاذ أحمد، أريد الاستفسار عن مستوى ابني خالد في مادة الرياضيات.</p><p class="text-gray-500 text-xs mt-1">10:30 ص</p></div></div>
+          <div class="flex justify-end"><div class="bg-gradient-to-r from-gold-500 to-gold-600 text-navy-900 rounded-2xl rounded-tl-sm px-4 py-3 max-w-[70%]"><p class="text-sm font-bold">مرحباً بك، خالد يتميز في الرياضيات ويحصل على درجات ممتازة. ننصحك بتحفيزه على المشاركة أكثر في الفصل.</p><p class="text-navy-800 text-xs mt-1 font-bold">10:32 ص</p></div></div>
+          <div class="flex justify-start"><div class="bg-white/10 rounded-2xl rounded-tr-sm px-4 py-3 max-w-[70%]"><p class="text-sm">شكراً جزيلاً على المتابعة. هل هناك واجبات إضافية يمكنه العمل عليها؟</p><p class="text-gray-500 text-xs mt-1">10:35 ص</p></div></div>
+        </div>
+        <div class="p-4 border-t border-white/10">
+          <div class="flex gap-2">
+            <input type="text" placeholder="اكتب رسالتك..." class="flex-1 bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white placeholder-gray-500 focus:outline-none focus:border-gold-500">
+            <button class="w-12 h-12 bg-gradient-to-r from-gold-500 to-gold-600 text-navy-900 rounded-xl flex items-center justify-center hover:shadow-lg transition"><i class="fas fa-paper-plane"></i></button>
+          </div>
+        </div>
+      </div>
+    </div>`;
+}
+
+function getGenericPage(title, icon) {
+  return `
+    <div class="flex flex-col items-center justify-center h-96 text-center">
+      <div class="w-24 h-24 bg-white/5 rounded-2xl flex items-center justify-center mb-6">
+        <i class="fas ${icon} text-gold-400 text-4xl"></i>
+      </div>
+      <h2 class="text-2xl font-black mb-2">${title}</h2>
+      <p class="text-gray-400">هذه الصفحة قيد التطوير. سيتم إضافة المحتوى قريباً.</p>
+    </div>`;
+}
+
+function initCharts() {
+  const studentsCtx = document.getElementById('studentsChart');
+  if (studentsCtx) {
+    new Chart(studentsCtx, {
+      type: 'doughnut',
+      data: {
+        labels: ['ابتدائي', 'متوسط', 'ثانوي'],
+        datasets: [{
+          data: [1200, 980, 667],
+          backgroundColor: ['#FBBF24', '#3B82F6', '#A855F7'],
+          borderWidth: 0
+        }]
+      },
+      options: {
+        responsive: true,
+        plugins: { legend: { position: 'bottom', labels: { color: '#9CA3AF', font: { family: 'Tajawal' } } } }
+      }
+    });
+  }
+
+  const attendanceCtx = document.getElementById('attendanceChart');
+  if (attendanceCtx) {
+    new Chart(attendanceCtx, {
+      type: 'line',
+      data: {
+        labels: ['سبت', 'أحد', 'إثنين', 'ثلاثاء', 'أربعاء', 'خميس'],
+        datasets: [{
+          label: 'نسبة الحضور',
+          data: [96, 94, 97, 95, 98, 93],
+          borderColor: '#FBBF24',
+          backgroundColor: 'rgba(251, 191, 36, 0.1)',
+          tension: 0.4,
+          fill: true
+        }]
+      },
+      options: {
+        responsive: true,
+        plugins: { legend: { display: false } },
+        scales: {
+          y: { beginAtZero: false, min: 80, max: 100, ticks: { color: '#9CA3AF' }, grid: { color: 'rgba(255,255,255,0.05)' } },
+          x: { ticks: { color: '#9CA3AF' }, grid: { color: 'rgba(255,255,255,0.05)' } }
+        }
+      }
+    });
+  }
+}
+
 </script>
 </body>
 </html>
