@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>مدارس الامتياز الأهلية النموذجية - لوحة التحكم</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{--primary:#1a5f7a;--secondary:#159895;--bg:#f0f4f8;--card:#fff;--text:#1e293b;--muted:#64748b;--light:#f8fafc;--border:#e2e8f0;--success:#10b981;--warning:#f59e0b;--danger:#ef4444}
+body{font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;background:var(--bg);line-height:1.6}
+.dashboard-header{background:linear-gradient(135deg,var(--primary),var(--secondary));color:#fff;padding:1rem 2rem;display:flex;justify-content:space-between;align-items:center;box-shadow:0 4px 20px rgba(0,0,0,.1)}
+.logo-section{display:flex;align-items:center;gap:1rem}
+.school-logo{font-size:3rem;background:rgba(255,255,255,.2);width:4rem;height:4rem;border-radius:50%;display:flex;align-items:center;justify-content:center}
+.school-info h1{font-size:1.5rem;font-weight:700}
+.school-info p{font-size:.875rem;opacity:.9}
+.header-actions{display:flex;align-items:center;gap:1rem}
+.user-avatar{font-size:2rem;background:rgba(255,255,255,.2);width:3rem;height:3rem;border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.btn{padding:.625rem 1.25rem;border-radius:.5rem;border:none;font-size:.875rem;font-weight:600;cursor:pointer;transition:all .2s;display:inline-flex;align-items:center;gap:.375rem}
+.btn-primary{background:linear-gradient(135deg,var(--primary),var(--secondary));color:#fff}
+.btn-primary:hover{transform:translateY(-1px);box-shadow:0 4px 15px rgba(21,152,149,.4)}
+.btn-sm{padding:.375rem .875rem;font-size:.75rem}
+.dashboard-nav{display:flex;background:var(--card);padding:0 2rem;border-bottom:2px solid var(--border);gap:.25rem;overflow-x:auto}
+.nav-tab{padding:1rem 1.5rem;border:none;background:none;font-size:.9375rem;font-weight:600;color:var(--muted);cursor:pointer;border-bottom:3px solid transparent;transition:all .3s;display:flex;align-items:center;gap:.5rem;white-space:nowrap}
+.nav-tab:hover{color:var(--primary);background:var(--light)}
+.nav-tab.active{color:var(--primary);border-bottom-color:var(--secondary);background:#f0fdfa}
+.panel{display:none;padding:1.5rem 2rem;animation:fadeIn .3s ease}
+.panel.active{display:block}
+@keyframes fadeIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+.panel-header{margin-bottom:1.5rem}
+.panel-header h2{font-size:1.375rem;color:var(--text);margin-bottom:.5rem}
+.panel-header p{color:var(--muted)}
+.stats-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:1rem;margin-top:1rem}
+.stat-card{background:var(--card);padding:1.25rem;border-radius:.75rem;text-align:center;box-shadow:0 2px 10px rgba(0,0,0,.05);border-right:4px solid var(--secondary)}
+.stat-number{font-size:1.75rem;font-weight:800;color:var(--primary)}
+.stat-label{font-size:.8125rem;color:var(--muted);margin-top:.25rem}
+.dashboard-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:1.25rem}
+.dash-card{background:var(--card);border-radius:1rem;padding:1.25rem;box-shadow:0 2px 15px rgba(0,0,0,.05);transition:transform .2s,box-shadow .2s;will-change:transform}
+.dash-card:hover{transform:translateY(-2px);box-shadow:0 8px 25px rgba(0,0,0,.1)}
+.dash-card.full-width{grid-column:1/-1}
+.card-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem;padding-bottom:.75rem;border-bottom:1px solid #f1f5f9}
+.card-header h3{font-size:1rem;color:var(--text)}
+.attendance-list{display:flex;flex-direction:column;gap:.75rem}
+.attendance-item{display:flex;align-items:center;gap:.75rem}
+.class-name{min-width:140px;font-size:.8125rem;color:#475569}
+.attendance-bar{flex:1;height:1.5rem;background:#f1f5f9;border-radius:.75rem;position:relative;overflow:hidden}
+.bar-fill{height:100%;background:linear-gradient(90deg,var(--secondary),var(--primary));border-radius:.75rem}
+.bar-text{position:absolute;left:.5rem;top:50%;transform:translateY(-50%);font-size:.6875rem;font-weight:700;color:var(--primary)}
+.grades-table{width:100%;border-collapse:collapse;font-size:.8125rem}
+.grades-table th{background:var(--light);padding:.625rem;text-align:center;color:var(--muted);font-weight:600}
+.grades-table td{padding:.625rem;text-align:center;border-bottom:1px solid #f1f5f9}
+.grades-table tr:hover td{background:var(--light)}
+.total{font-weight:700;color:var(--primary)}
+.total.excellent{color:var(--secondary)}
+.day-selector{display:flex;gap:.25rem}
+.day-btn{padding:.375rem .875rem;border:1px solid var(--border);background:#fff;border-radius:.375rem;font-size:.75rem;cursor:pointer;transition:all .2s}
+.day-btn.active,.day-btn:hover{background:var(--primary);color:#fff;border-color:var(--primary)}
+.schedule-grid{display:flex;flex-direction:column;gap:.5rem}
+.schedule-slot{display:grid;grid-template-columns:120px 1fr 80px;align-items:center;padding:.75rem 1rem;background:var(--light);border-radius:.625rem;gap:1rem}
+.time{font-size:.75rem;color:var(--muted);font-weight:600}
+.subject{padding:.375rem .875rem;border-radius:1.25rem;font-size:.8125rem;font-weight:600;text-align:center}
+.subject.math{background:#dbeafe;color:#1e40af}
+.subject.arabic{background:#fef3c7;color:#92400e}
+.subject.science{background:#d1fae5;color:#065f46}
+.subject.english{background:#fce7f3;color:#9d174d}
+.subject.islamic{background:#ede9fe;color:#5b21b6}
+.subject.break{background:#f3f4f6;color:#6b7280}
+.room{font-size:.75rem;color:#94a3b8;text-align:left}
+.homework-list,.parent-homework{display:flex;flex-direction:column;gap:.75rem}
+.homework-item,.ph-item{display:flex;align-items:center;gap:.75rem;padding:.875rem;background:var(--light);border-radius:.625rem;border-right:3px solid var(--border)}
+.hw-subject,.ph-subject{padding:.25rem .75rem;border-radius:.375rem;font-size:.6875rem;font-weight:700;min-width:60px;text-align:center}
+.hw-subject.math,.ph-subject.math{background:#dbeafe;color:#1e40af}
+.hw-subject.science,.ph-subject.science{background:#d1fae5;color:#065f46}
+.hw-subject.arabic,.ph-subject.arabic{background:#fef3c7;color:#92400e}
+.hw-details,.ph-details{flex:1}
+.hw-details p,.ph-details p{font-size:.8125rem;color:#334155;margin-bottom:.25rem}
+.hw-due,.ph-due{font-size:.6875rem;color:#94a3b8}
+.hw-status{font-size:.75rem;font-weight:600;padding:.25rem .625rem;border-radius:.75rem}
+.hw-status.pending{background:#fef3c7;color:#92400e}
+.hw-status.submitted{background:#d1fae5;color:#065f46}
+.ph-item.done{border-right-color:var(--success);opacity:.7}
+.messages-list{display:flex;flex-direction:column;gap:.625rem}
+.message-item{display:flex;align-items:flex-start;gap:.75rem;padding:.875rem;border-radius:.625rem;transition:background .2s;cursor:pointer}
+.message-item:hover{background:var(--light)}
+.message-item.unread{background:#f0fdfa;border-right:3px solid var(--secondary)}
+.msg-avatar{font-size:1.75rem;width:2.75rem;height:2.75rem;background:var(--border);border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.msg-content{flex:1}
+.msg-sender{font-weight:700;font-size:.8125rem;color:var(--text);margin-bottom:.25rem}
+.msg-text{font-size:.75rem;color:var(--muted);line-height:1.5}
+.msg-time{font-size:.6875rem;color:#94a3b8;margin-top:.25rem}
+.msg-badge{background:var(--danger);color:#fff;font-size:.6875rem;font-weight:700;width:1.375rem;height:1.375rem;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.child-selector{display:flex;gap:.625rem;margin-top:1rem}
+.child-btn{padding:.625rem 1rem;border:2px solid var(--border);background:#fff;border-radius:.625rem;cursor:pointer;display:flex;align-items:center;gap:.5rem;font-size:.875rem;transition:all .2s}
+.child-btn.active{border-color:var(--secondary);background:#f0fdfa;color:var(--primary);font-weight:600}
+.student-profile{display:flex;align-items:center;gap:1rem;margin-bottom:1.25rem;padding-bottom:1.25rem;border-bottom:1px solid #f1f5f9}
+.profile-avatar{font-size:3rem;width:4rem;height:4rem;background:linear-gradient(135deg,var(--primary),var(--secondary));border-radius:50%;display:flex;align-items:center;justify-content:center}
+.profile-info h4{font-size:1.125rem;color:var(--text);margin-bottom:.25rem}
+.profile-info p{font-size:.8125rem;color:var(--muted);margin-bottom:.5rem}
+.profile-tags{display:flex;gap:.5rem;flex-wrap:wrap}
+.tag{padding:.25rem .625rem;background:#f1f5f9;border-radius:.75rem;font-size:.6875rem;color:var(--muted)}
+.tag.active{background:#d1fae5;color:#065f46}
+.quick-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:.75rem}
+.q-stat{text-align:center;padding:1rem;background:var(--light);border-radius:.625rem}
+.q-icon{font-size:1.5rem;margin-bottom:.25rem}
+.q-value{font-size:1.25rem;font-weight:800;color:var(--primary)}
+.q-label{font-size:.6875rem;color:#94a3b8;margin-top:.25rem}
+.parent-grades{display:flex;flex-direction:column;gap:.875rem}
+.subject-grade{display:flex;align-items:center;gap:.75rem}
+.sg-name{min-width:90px;font-size:.8125rem;color:#475569;font-weight:600}
+.sg-bar-container{flex:1;height:1.25rem;background:#f1f5f9;border-radius:.625rem;overflow:hidden}
+.sg-bar{height:100%;background:linear-gradient(90deg,var(--secondary),var(--primary));border-radius:.625rem}
+.sg-score{min-width:40px;text-align:left;font-weight:700;color:var(--primary);font-size:.8125rem}
+.attendance-calendar{padding:.625rem}
+.cal-header{display:grid;grid-template-columns:repeat(5,1fr);text-align:center;font-size:.75rem;color:#94a3b8;font-weight:600;margin-bottom:.5rem}
+.cal-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:.375rem}
+.cal-day{aspect-ratio:1;display:flex;align-items:center;justify-content:center;border-radius:.5rem;font-size:.8125rem;font-weight:600;background:var(--light);color:var(--muted)}
+.cal-day.present{background:#d1fae5;color:#065f46}
+.cal-day.absent{background:#fee2e2;color:#991b1b}
+.cal-day.today{border:2px solid var(--secondary)}
+.cal-legend{display:flex;gap:1rem;margin-top:1rem;justify-content:center;font-size:.75rem;color:var(--muted)}
+.dot{display:inline-block;width:.625rem;height:.625rem;border-radius:50%;margin-left:.25rem}
+.dot.present{background:var(--success)}
+.dot.absent{background:var(--danger)}
+.dot.today{border:2px solid var(--secondary);background:#fff}
+.parent-messages{padding:.625rem}
+.pm-thread{border:1px solid #f1f5f9;border-radius:.75rem;overflow:hidden}
+.pm-teacher{display:flex;align-items:center;gap:.75rem;padding:1rem;background:var(--light);border-bottom:1px solid #f1f5f9}
+.pm-avatar{font-size:2rem;width:3rem;height:3rem;background:var(--border);border-radius:50%;display:flex;align-items:center;justify-content:center}
+.pm-info strong{display:block;color:var(--text);font-size:.875rem}
+.pm-info span{font-size:.75rem;color:#94a3b8}
+.pm-chat{padding:1rem;display:flex;flex-direction:column;gap:.75rem;max-height:300px;overflow-y:auto}
+.pm-msg{max-width:80%;padding:.75rem 1rem;border-radius:.75rem;font-size:.8125rem;line-height:1.6}
+.pm-msg.received{background:#f1f5f9;color:#334155;align-self:flex-start;border-bottom-right-radius:.25rem}
+.pm-msg.sent{background:linear-gradient(135deg,var(--primary),var(--secondary));color:#fff;align-self:flex-end;border-bottom-left-radius:.25rem}
+.pm-time{display:block;font-size:.6875rem;margin-top:.375rem;opacity:.7}
+.pm-input{display:flex;gap:.625rem;padding:1rem;border-top:1px solid #f1f5f9}
+.pm-input input{flex:1;padding:.625rem 1rem;border:1px solid var(--border);border-radius:.5rem;font-size:.8125rem;outline:none}
+.pm-input input:focus{border-color:var(--secondary)}
+.news-feed{display:flex;flex-direction:column;gap:.875rem}
+.news-item{display:flex;gap:.875rem;padding:.875rem;background:var(--light);border-radius:.75rem;transition:background .2s}
+.news-item:hover{background:#f1f5f9}
+.news-image{font-size:2.25rem;width:4rem;height:4rem;background:#fff;border-radius:.75rem;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.news-content h4{font-size:.9375rem;color:var(--text);margin-bottom:.375rem}
+.news-content p{font-size:.8125rem;color:var(--muted);line-height:1.5;margin-bottom:.5rem}
+.news-date{font-size:.6875rem;color:#94a3b8}
+.upload-sections{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:1.25rem;margin-bottom:1.5rem}
+.upload-card{background:var(--card);border-radius:1rem;padding:1.5rem 1.25rem;text-align:center;box-shadow:0 2px 15px rgba(0,0,0,.05);transition:all .3s;border:2px solid transparent}
+.upload-card:hover{transform:translateY(-5px);box-shadow:0 12px 30px rgba(0,0,0,.1);border-color:var(--secondary)}
+.upload-icon{font-size:3rem;margin-bottom:.75rem}
+.upload-card h3{font-size:1rem;color:var(--text);margin-bottom:.5rem}
+.upload-card p{font-size:.8125rem;color:#94a3b8;margin-bottom:1rem}
+.recent-uploads{background:var(--card);border-radius:1rem;padding:1.5rem;box-shadow:0 2px 15px rgba(0,0,0,.05)}
+.recent-uploads h3{font-size:1rem;color:var(--text);margin-bottom:1rem}
+.uploads-table{width:100%;border-collapse:collapse;font-size:.8125rem}
+.uploads-table th{background:var(--light);padding:.75rem;text-align:right;color:var(--muted);font-weight:600;border-bottom:2px solid var(--border)}
+.uploads-table td{padding:.75rem;border-bottom:1px solid #f1f5f9;color:#475569}
+.uploads-table tr:hover td{background:var(--light)}
+.file-type{font-size:1.25rem}
+.status{padding:.25rem .625rem;border-radius:.75rem;font-size:.6875rem;font-weight:600}
+.status.published{background:#d1fae5;color:#065f46}
+.status.draft{background:#fef3c7;color:#92400e}
+.activity-filters{display:flex;gap:.5rem;margin-top:1rem;flex-wrap:wrap}
+.filter-btn{padding:.5rem 1rem;border:1px solid var(--border);background:#fff;border-radius:1.25rem;font-size:.8125rem;cursor:pointer;transition:all .2s}
+.filter-btn.active,.filter-btn:hover{background:var(--primary);color:#fff;border-color:var(--primary)}
+.activities-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:1.25rem;margin-bottom:1.5rem}
+.activity-card{background:var(--card);border-radius:1rem;overflow:hidden;box-shadow:0 2px 15px rgba(0,0,0,.05);transition:all .3s;position:relative}
+.activity-card:hover{transform:translateY(-5px);box-shadow:0 12px 30px rgba(0,0,0,.12)}
+.activity-image{height:8rem;background:linear-gradient(135deg,var(--primary),var(--secondary));display:flex;align-items:center;justify-content:center;font-size:4rem}
+.activity-badge{position:absolute;top:.75rem;right:.75rem;padding:.25rem .75rem;border-radius:1.25rem;font-size:.6875rem;font-weight:700;color:#fff}
+.activity-badge.sport{background:var(--warning)}
+.activity-badge.science{background:var(--success)}
+.activity-badge.art{background:#8b5cf6}
+.activity-badge.culture{background:#ec4899}
+.activity-content{padding:1.25rem}
+.activity-content h3{font-size:1rem;color:var(--text);margin-bottom:.5rem}
+.activity-content p{font-size:.8125rem;color:var(--muted);line-height:1.5;margin-bottom:.75rem}
+.activity-meta{display:flex;gap:1rem;font-size:.75rem;color:#94a3b8;margin-bottom:.75rem}
+.activity-gallery{display:flex;gap:.5rem}
+.gallery-thumb{width:2.5rem;height:2.5rem;background:#f1f5f9;border-radius:.5rem;display:flex;align-items:center;justify-content:center;font-size:1rem}
+.gallery-more{width:2.5rem;height:2.5rem;background:var(--primary);color:#fff;border-radius:.5rem;display:flex;align-items:center;justify-content:center;font-size:.75rem;font-weight:700}
+.upcoming-section{background:var(--card);border-radius:1rem;padding:1.5rem;box-shadow:0 2px 15px rgba(0,0,0,.05)}
+.upcoming-section h3{font-size:1rem;color:var(--text);margin-bottom:1rem}
+.upcoming-list{display:flex;flex-direction:column;gap:.875rem}
+.upcoming-item{display:flex;gap:.875rem;padding:.875rem;background:var(--light);border-radius:.75rem;transition:background .2s}
+.upcoming-item:hover{background:#f1f5f9}
+.upcoming-date{background:linear-gradient(135deg,var(--primary),var(--secondary));color:#fff;border-radius:.75rem;padding:.625rem 1rem;text-align:center;min-width:3.5rem}
+.ud-day{font-size:1.5rem;font-weight:800}
+.ud-month{font-size:.6875rem;opacity:.9}
+.upcoming-info h4{font-size:.9375rem;color:var(--text);margin-bottom:.375rem}
+.upcoming-info p{font-size:.8125rem;color:var(--muted);margin-bottom:.5rem}
+.upcoming-type{font-size:.75rem;color:var(--secondary);font-weight:600}
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:1000;align-items:center;justify-content:center}
+.modal-overlay.active{display:flex}
+.modal{background:#fff;border-radius:1.25rem;width:90%;max-width:600px;max-height:90vh;overflow-y:auto;box-shadow:0 25px 50px rgba(0,0,0,.2)}
+.modal-header{display:flex;justify-content:space-between;align-items:center;padding:1.25rem 1.5rem;border-bottom:1px solid #f1f5f9}
+.modal-header h3{font-size:1.125rem;color:var(--text)}
+.modal-close{background:none;border:none;font-size:1.25rem;color:#94a3b8;cursor:pointer}
+.modal-body{padding:1.5rem}
+.modal-footer{display:flex;justify-content:flex-end;gap:.625rem;padding:1rem 1.5rem;border-top:1px solid #f1f5f9}
+.upload-zone{border:2px dashed #cbd5e1;border-radius:.75rem;padding:2.5rem;text-align:center;margin-bottom:1.25rem;transition:all .2s;cursor:pointer}
+.upload-zone:hover{border-color:var(--secondary);background:#f0fdfa}
+.upload-zone-icon{font-size:3rem;margin-bottom:.625rem}
+.upload-zone p{color:var(--muted);font-size:.875rem}
+.upload-zone input{display:none}
+.form-group{margin-bottom:1rem}
+.form-group label{display:block;font-size:.8125rem;font-weight:600;color:#475569;margin-bottom:.375rem}
+.form-group input,.form-group textarea,.form-group select{width:100%;padding:.625rem .875rem;border:1px solid var(--border);border-radius:.5rem;font-size:.875rem;outline:none;transition:border-color .2s}
+.form-group input:focus,.form-group textarea:focus,.form-group select:focus{border-color:var(--secondary)}
+.form-group textarea{min-height:80px;resize:vertical}
+@media(max-width:768px){
+.dashboard-header{flex-direction:column;gap:1rem;text-align:center}
+.dashboard-nav{padding:0 .625rem}
+.nav-tab{padding:.75rem 1rem;font-size:.8125rem}
+.dashboard-grid{grid-template-columns:1fr}
+.stats-row{grid-template-columns:repeat(2,1fr)}
+.quick-stats{grid-template-columns:repeat(2,1fr)}
+.schedule-slot{grid-template-columns:1fr;gap:.5rem}
+.upload-sections{grid-template-columns:1fr}
+.activities-grid{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<div class="school-dashboard">
+<header class="dashboard-header">
+<div class="logo-section">
+<div class="school-logo">🎓</div>
+<div class="school-info">
+<h1>مدارس الامتياز الأهلية النموذجية</h1>
+<p>نحو تعليم متميز ومبدع</p>
+</div>
+</div>
+<div class="header-actions">
+<button class="btn btn-primary" onclick="openUploadModal()"><span>⬆️</span> رفع محتوى جديد</button>
+<div class="user-avatar">👤</div>
+</div>
+</header>
+
+<nav class="dashboard-nav">
+<button class="nav-tab active" data-tab="teachers" onclick="switchTab('teachers')"><span>👨‍🏫</span> لوحة المعلمين</button>
+<button class="nav-tab" data-tab="parents" onclick="switchTab('parents')"><span>👨‍👩‍👧</span> لوحة أولياء الأمور</button>
+<button class="nav-tab" data-tab="uploads" onclick="switchTab('uploads')"><span>📤</span> رفع الصور والأخبار</button>
+<button class="nav-tab" data-tab="activities" onclick="switchTab('activities')"><span>🎯</span> النشاطات</button>
+</nav>
+
+<div class="panel active" id="teachers-panel">
+<div class="panel-header">
+<h2>👨‍🏫 لوحة تحكم المعلمين</h2>
+<div class="stats-row">
+<div class="stat-card"><div class="stat-number">24</div><div class="stat-label">معلم/ة</div></div>
+<div class="stat-card"><div class="stat-number">156</div><div class="stat-label">طالب/ة</div></div>
+<div class="stat-card"><div class="stat-number">8</div><div class="stat-label">فصول</div></div>
+<div class="stat-card"><div class="stat-number">12</div><div class="stat-label">نشاط هذا الشهر</div></div>
+</div>
+</div>
+<div class="dashboard-grid">
+<div class="dash-card">
+<div class="card-header"><h3>📋 سجل الحضور</h3><button class="btn btn-sm">تسجيل حضور</button></div>
+<div class="attendance-list">
+<div class="attendance-item"><span class="class-name">الصف الأول الابتدائي أ</span><div class="attendance-bar"><div class="bar-fill" style="width:92%"></div><span class="bar-text">92%</span></div></div>
+<div class="attendance-item"><span class="class-name">الصف الثاني الابتدائي ب</span><div class="attendance-bar"><div class="bar-fill" style="width:88%"></div><span class="bar-text">88%</span></div></div>
+<div class="attendance-item"><span class="class-name">الصف الثالث الابتدائي أ</span><div class="attendance-bar"><div class="bar-fill" style="width:95%"></div><span class="bar-text">95%</span></div></div>
+<div class="attendance-item"><span class="class-name">الصف الرابع الابتدائي ب</span><div class="attendance-bar"><div class="bar-fill" style="width:85%"></div><span class="bar-text">85%</span></div></div>
+</div>
+</div>
+<div class="dash-card">
+<div class="card-header"><h3>📊 الدرجات والتقييم</h3><button class="btn btn-sm">إضافة درجات</button></div>
+<table class="grades-table">
+<thead><tr><th>الطالب</th><th>الاختبار 1</th><th>الاختبار 2</th><th>المشاركة</th><th>المجموع</th></tr></thead>
+<tbody>
+<tr><td>أحمد محمد</td><td>18/20</td><td>17/20</td><td>9/10</td><td class="total">44/50</td></tr>
+<tr><td>سارة عبدالله</td><td>19/20</td><td>20/20</td><td>10/10</td><td class="total excellent">49/50</td></tr>
+<tr><td>خالد سعد</td><td>15/20</td><td>16/20</td><td>8/10</td><td class="total">39/50</td></tr>
+<tr><td>نورة فهد</td><td>17/20</td><td>18/20</td><td>9/10</td><td class="total">44/50</td></tr>
+</tbody>
+</table>
+</div>
+<div class="dash-card full-width">
+<div class="card-header"><h3>📅 الجدول الدراسي</h3><div class="day-selector"><button class="day-btn active">الأحد</button><button class="day-btn">الإثنين</button><button class="day-btn">الثلاثاء</button><button class="day-btn">الأربعاء</button><button class="day-btn">الخميس</button></div></div>
+<div class="schedule-grid">
+<div class="schedule-slot"><div class="time">07:30 - 08:15</div><div class="subject math">رياضيات</div><div class="room">فصل 101</div></div>
+<div class="schedule-slot"><div class="time">08:15 - 09:00</div><div class="subject arabic">لغة عربية</div><div class="room">فصل 101</div></div>
+<div class="schedule-slot"><div class="time">09:00 - 09:30</div><div class="subject break">☕ استراحة</div><div class="room">-</div></div>
+<div class="schedule-slot"><div class="time">09:30 - 10:15</div><div class="subject science">علوم</div><div class="room">مختبر 2</div></div>
+<div class="schedule-slot"><div class="time">10:15 - 11:00</div><div class="subject english">لغة إنجليزية</div><div class="room">فصل 101</div></div>
+<div class="schedule-slot"><div class="time">11:00 - 11:45</div><div class="subject islamic">تربية إسلامية</div><div class="room">فصل 101</div></div>
+</div>
+</div>
+<div class="dash-card">
+<div class="card-header"><h3>📝 الواجبات المنزلية</h3><button class="btn btn-sm">إضافة واجب</button></div>
+<div class="homework-list">
+<div class="homework-item"><div class="hw-subject math">رياضيات</div><div class="hw-details"><p>حل تمارين الصفحة 45 - الدرس الثالث</p><span class="hw-due">📅 تسليم: 15 يوليو 2026</span></div><div class="hw-status pending">⏳ قيد الانتظار</div></div>
+<div class="homework-item"><div class="hw-subject science">علوم</div><div class="hw-details"><p>تقرير عن دورة الماء - 500 كلمة</p><span class="hw-due">📅 تسليم: 18 يوليو 2026</span></div><div class="hw-status pending">⏳ قيد الانتظار</div></div>
+<div class="homework-item"><div class="hw-subject arabic">لغة عربية</div><div class="hw-details"><p>حفظ قصيدة "أنشودة المطر"</p><span class="hw-due">📅 تسليم: 14 يوليو 2026</span></div><div class="hw-status submitted">✅ تم التسليم</div></div>
+</div>
+</div>
+<div class="dash-card">
+<div class="card-header"><h3>💬 الرسائل والإشعارات</h3><button class="btn btn-sm">رسالة جديدة</button></div>
+<div class="messages-list">
+<div class="message-item unread"><div class="msg-avatar">👨‍👩‍👧</div><div class="msg-content"><div class="msg-sender">ولي أمر: محمد العلي</div><div class="msg-text">السلام عليكم، أود الاستفسار عن موعد الاختبار النهائي...</div><div class="msg-time">منذ 10 دقائق</div></div><div class="msg-badge">1</div></div>
+<div class="message-item unread"><div class="msg-avatar">👨‍👩‍👧</div><div class="msg-content"><div class="msg-sender">ولي أمر: فاطمة الزهراء</div><div class="msg-text">شكراً على التقرير الأسبوعي، هل يمكنني مقابلة الأستاذ...</div><div class="msg-time">منذ ساعة</div></div><div class="msg-badge">1</div></div>
+<div class="message-item"><div class="msg-avatar">🏫</div><div class="msg-content"><div class="msg-sender">إدارة المدرسة</div><div class="msg-text">تذكير: اجتماع هيئة التدريس غداً الساعة 3:00 مساءً</div><div class="msg-time">منذ 3 ساعات</div></div></div>
+</div>
+</div>
+</div>
+</div>
+
+<div class="panel" id="parents-panel">
+<div class="panel-header">
+<h2>👨‍👩‍👧 لوحة تحكم أولياء الأمور</h2>
+<div class="child-selector">
+<button class="child-btn active"><span>👦</span> أحمد محمد (الصف 3)</button>
+<button class="child-btn"><span>👧</span> سارة محمد (الصف 1)</button>
+</div>
+</div>
+<div class="dashboard-grid">
+<div class="dash-card">
+<div class="card-header"><h3>👤 ملف الطالب</h3></div>
+<div class="student-profile"><div class="profile-avatar">👦</div><div class="profile-info"><h4>أحمد محمد العلي</h4><p>الصف الثالث الابتدائي - الفصل أ</p><div class="profile-tags"><span class="tag">رقم الطالب: 2026-0342</span><span class="tag active">الحالة: منتظم</span></div></div></div>
+<div class="quick-stats">
+<div class="q-stat"><div class="q-icon">📊</div><div class="q-value">92%</div><div class="q-label">المعدل العام</div></div>
+<div class="q-stat"><div class="q-icon">✅</div><div class="q-value">28/30</div><div class="q-label">أيام الحضور</div></div>
+<div class="q-stat"><div class="q-icon">📝</div><div class="q-value">12</div><div class="q-label">واجب منجز</div></div>
+<div class="q-stat"><div class="q-icon">⭐</div><div class="q-value">8</div><div class="q-label">نشاط مشارك</div></div>
+</div>
+</div>
+<div class="dash-card">
+<div class="card-header"><h3>📊 درجات الفصل الدراسي</h3><button class="btn btn-sm">عرض التفاصيل</button></div>
+<div class="parent-grades">
+<div class="subject-grade"><div class="sg-name">رياضيات</div><div class="sg-bar-container"><div class="sg-bar" style="width:92%"></div></div><div class="sg-score">92%</div></div>
+<div class="subject-grade"><div class="sg-name">لغة عربية</div><div class="sg-bar-container"><div class="sg-bar" style="width:88%"></div></div><div class="sg-score">88%</div></div>
+<div class="subject-grade"><div class="sg-name">علوم</div><div class="sg-bar-container"><div class="sg-bar" style="width:95%"></div></div><div class="sg-score">95%</div></div>
+<div class="subject-grade"><div class="sg-name">لغة إنجليزية</div><div class="sg-bar-container"><div class="sg-bar" style="width:85%"></div></div><div class="sg-score">85%</div></div>
+<div class="subject-grade"><div class="sg-name">تربية إسلامية</div><div class="sg-bar-container"><div class="sg-bar" style="width:90%"></div></div><div class="sg-score">90%</div></div>
+</div>
+</div>
+<div class="dash-card">
+<div class="card-header"><h3>📅 سجل الحضور - يوليو 2026</h3></div>
+<div class="attendance-calendar">
+<div class="cal-header"><span>أحد</span><span>إثن</span><span>ثل</span><span>أرب</span><span>خم</span></div>
+<div class="cal-grid">
+<div class="cal-day present">1</div><div class="cal-day present">2</div><div class="cal-day present">3</div><div class="cal-day present">4</div><div class="cal-day present">5</div>
+<div class="cal-day absent">6</div><div class="cal-day present">7</div><div class="cal-day present">8</div><div class="cal-day present">9</div><div class="cal-day present">10</div>
+<div class="cal-day present">11</div><div class="cal-day today present">12</div><div class="cal-day">13</div><div class="cal-day">14</div><div class="cal-day">15</div>
+</div>
+<div class="cal-legend"><span><span class="dot present"></span> حاضر</span><span><span class="dot absent"></span> غائب</span><span><span class="dot today"></span> اليوم</span></div>
+</div>
+</div>
+<div class="dash-card">
+<div class="card-header"><h3>📝 الواجبات المنزلية</h3></div>
+<div class="parent-homework">
+<div class="ph-item"><div class="ph-subject math">رياضيات</div><div class="ph-details"><p>حل تمارين الصفحة 45</p><span class="ph-due">⏰ تسليم غداً</span></div><div class="ph-status">⏳</div></div>
+<div class="ph-item"><div class="ph-subject science">علوم</div><div class="ph-details"><p>تقرير عن دورة الماء</p><span class="ph-due">⏰ تسليم بعد 3 أيام</span></div><div class="ph-status">⏳</div></div>
+<div class="ph-item done"><div class="ph-subject arabic">لغة عربية</div><div class="ph-details"><p>حفظ قصيدة "أنشودة المطر"</p><span class="ph-due">✅ تم التسليم</span></div><div class="ph-status">✅</div></div>
+</div>
+</div>
+<div class="dash-card full-width">
+<div class="card-header"><h3>💬 التواصل مع المعلمين</h3><button class="btn btn-sm">رسالة جديدة</button></div>
+<div class="parent-messages">
+<div class="pm-thread">
+<div class="pm-teacher"><div class="pm-avatar">👨‍🏫</div><div class="pm-info"><strong>أ. خالد الفهد</strong><span>معلم الرياضيات</span></div></div>
+<div class="pm-chat">
+<div class="pm-msg received"><p>السلام عليكم، أحمد يحتاج لمزيد من التدريب على ضرب الأعداد الكسرية. أنصحكم بالتدريب اليومي لمدة 15 دقيقة.</p><span class="pm-time">أمس - 4:30 م</span></div>
+<div class="pm-msg sent"><p>وعليكم السلام، شكراً لاهتمامكم. سأتابع معه بشكل يومي إن شاء الله.</p><span class="pm-time">أمس - 6:00 م</span></div>
+</div>
+<div class="pm-input"><input type="text" placeholder="اكتب رسالتك هنا..."><button class="btn btn-primary">إرسال</button></div>
+</div>
+</div>
+</div>
+<div class="dash-card full-width">
+<div class="card-header"><h3>📰 أخبار وإعلانات المدرسة</h3></div>
+<div class="news-feed">
+<div class="news-item"><div class="news-image">🎉</div><div class="news-content"><h4>حفل ختام الفصل الدراسي</h4><p>سيقام حفل ختام الفصل الدراسي يوم الخميس القادم في قاعة المدرسة الرئيسية...</p><span class="news-date">📅 10 يوليو 2026</span></div></div>
+<div class="news-item"><div class="news-image">📚</div><div class="news-content"><h4>بدء التسجيل للفصل الدراسي الجديد</h4><p>تعلن إدارة المدرسة عن فتح باب التسجيل للفصل الدراسي الجديد 2026-2027...</p><span class="news-date">📅 8 يوليو 2026</span></div></div>
+<div class="news-item"><div class="news-image">🏆</div><div class="news-content"><h4>فوز فريق المدرسة في مسابقة الرياضيات</h4><p>تهنئ إدارة المدرسة فريق الرياضيات لفوزه بالمركز الأول على مستوى المنطقة...</p><span class="news-date">📅 5 يوليو 2026</span></div></div>
+</div>
+</div>
+</div>
+</div>
+
+<div class="panel" id="uploads-panel">
+<div class="panel-header"><h2>📤 رفع الصور والأخبار والنشاطات</h2><p>إدارة المحتوى والوسائط الخاصة بالمدرسة</p></div>
+<div class="upload-sections">
+<div class="upload-card"><div class="upload-icon">📰</div><h3>رفع خبر جديد</h3><p>أضف أخبار وإعلانات المدرسة</p><button class="btn btn-primary">رفع خبر</button></div>
+<div class="upload-card"><div class="upload-icon">📸</div><h3>رفع صور</h3><p>أضف صور الفعاليات والأنشطة</p><button class="btn btn-primary">رفع صور</button></div>
+<div class="upload-card"><div class="upload-icon">🎯</div><h3>إضافة نشاط</h3><p>سجل الأنشطة والفعاليات المدرسية</p><button class="btn btn-primary">إضافة نشاط</button></div>
+<div class="upload-card"><div class="upload-icon">📄</div><h3>رفع مستندات</h3><p>جداول، خطط، تقارير</p><button class="btn btn-primary">رفع مستند</button></div>
+</div>
+<div class="recent-uploads">
+<h3>📁 الملفات المرفوعة حديثاً</h3>
+<table class="uploads-table">
+<thead><tr><th>النوع</th><th>العنوان</th><th>التاريخ</th><th>الحجم</th><th>الحالة</th><th>إجراءات</th></tr></thead>
+<tbody>
+<tr><td><span class="file-type">📰</span></td><td>حفل ختام الفصل الدراسي</td><td>10 يوليو 2026</td><td>2.3 MB</td><td><span class="status published">✅ منشور</span></td><td><button class="icon-btn">✏️</button><button class="icon-btn">🗑️</button></td></tr>
+<tr><td><span class="file-type">📸</span></td><td>صور رحلة المتحف (15 صورة)</td><td>9 يوليو 2026</td><td>45.2 MB</td><td><span class="status published">✅ منشور</span></td><td><button class="icon-btn">✏️</button><button class="icon-btn">🗑️</button></td></tr>
+<tr><td><span class="file-type">🎯</span></td><td>نشاط اليوم الرياضي</td><td>8 يوليو 2026</td><td>1.8 MB</td><td><span class="status draft">📝 مسودة</span></td><td><button class="icon-btn">✏️</button><button class="icon-btn">🗑️</button></td></tr>
+<tr><td><span class="file-type">📄</span></td><td>جدول الاختبارات النهائية</td><td>7 يوليو 2026</td><td>856 KB</td><td><span class="status published">✅ منشور</span></td><td><button class="icon-btn">✏️</button><button class="icon-btn">🗑️</button></td></tr>
+</tbody>
+</table>
+</div>
+</div>
+
+<div class="panel" id="activities-panel">
+<div class="panel-header"><h2>🎯 النشاطات والفعاليات</h2><div class="activity-filters"><button class="filter-btn active">الكل</button><button class="filter-btn">رياضية</button><button class="filter-btn">ثقافية</button><button class="filter-btn">علمية</button><button class="filter-btn">فنية</button></div></div>
+<div class="activities-grid">
+<div class="activity-card"><div class="activity-image">🏃‍♂️</div><div class="activity-badge sport">رياضي</div><div class="activity-content"><h3>اليوم الرياضي السنوي</h3><p>فعاليات رياضية متنوعة تشمل سباقات الجري وكرة القدم والكرة الطائرة...</p><div class="activity-meta"><span>📅 20 يوليو 2026</span><span>👥 120 مشارك</span></div><div class="activity-gallery"><div class="gallery-thumb">📸</div><div class="gallery-thumb">📸</div><div class="gallery-thumb">📸</div><div class="gallery-more">+12</div></div></div></div>
+<div class="activity-card"><div class="activity-image">🔬</div><div class="activity-badge science">علمي</div><div class="activity-content"><h3>معرض العلوم والابتكار</h3><p>عرض مشاريع الطلاب العلمية والابتكارات في مجالات العلوم المختلفة...</p><div class="activity-meta"><span>📅 15 يوليو 2026</span><span>👥 85 مشارك</span></div><div class="activity-gallery"><div class="gallery-thumb">📸</div><div class="gallery-thumb">📸</div><div class="gallery-more">+8</div></div></div></div>
+<div class="activity-card"><div class="activity-image">🎨</div><div class="activity-badge art">فني</div><div class="activity-content"><h3>معرض الفنون التشكيلية</h3><p>عرض أعمال الطلاب في الرسم والخط العربي والفنون التشكيلية...</p><div class="activity-meta"><span>📅 10 يوليو 2026</span><span>👥 60 مشارك</span></div><div class="activity-gallery"><div class="gallery-thumb">📸</div><div class="gallery-thumb">📸</div><div class="gallery-thumb">📸</div><div class="gallery-thumb">📸</div><div class="gallery-more">+20</div></div></div></div>
+<div class="activity-card"><div class="activity-image">📚</div><div class="activity-badge culture">ثقافي</div><div class="activity-content"><h3>مسابقة حفظ القرآن الكريم</h3><p>مسابقة سنوية لحفظ وتجويد القرآن الكريم بمشاركة جميع المراحل...</p><div class="activity-meta"><span>📅 5 يوليو 2026</span><span>👥 200 مشارك</span></div><div class="activity-gallery"><div class="gallery-thumb">📸</div><div class="gallery-thumb">📸</div><div class="gallery-more">+15</div></div></div></div>
+</div>
+<div class="upcoming-section">
+<h3>📅 النشاطات القادمة</h3>
+<div class="upcoming-list">
+<div class="upcoming-item"><div class="upcoming-date"><div class="ud-day">25</div><div class="ud-month">يوليو</div></div><div class="upcoming-info"><h4>رحلة تعليمية إلى المتحف الوطني</h4><p>رحلة للصفوف العليا لزيارة المتحف الوطني والتعرف على تاريخ المملكة</p><span class="upcoming-type">🚌 رحلة</span></div></div>
+<div class="upcoming-item"><div class="upcoming-date"><div class="ud-day">28</div><div class="ud-month">يوليو</div></div><div class="upcoming-info"><h4>حفل تكريم المتفوقين</h4><p>حفل تكريم الطلاب المتفوقين في الفصل الدراسي الحالي</p><span class="upcoming-type">🏆 تكريم</span></div></div>
+</div>
+</div>
+</div>
+
+<div class="modal-overlay" id="uploadModal">
+<div class="modal">
+<div class="modal-header"><h3>⬆️ رفع محتوى جديد</h3><button class="modal-close" onclick="closeModal()">✕</button></div>
+<div class="modal-body">
+<div class="upload-zone" onclick="this.querySelector('input').click()"><div class="upload-zone-icon">📁</div><p>اسحب الملفات هنا أو انقر للاختيار</p><input type="file" multiple accept="image/*,video/*,.pdf,.doc,.docx"></div>
+<div class="form-group"><label>عنوان المحتوى</label><input type="text" placeholder="أدخل العنوان..."></div>
+<div class="form-group"><label>الوصف</label><textarea placeholder="أدخل وصفاً للمحتوى..."></textarea></div>
+<div class="form-group"><label>التصنيف</label><select><option>أخبار</option><option>نشاط</option><option>صور</option><option>مستند</option></select></div>
+</div>
+<div class="modal-footer"><button class="btn btn-secondary" onclick="closeModal()">إلغاء</button><button class="btn btn-primary" onclick="closeModal()">رفع</button></div>
+</div>
+</div>
+</div>
+
+<script>
+function switchTab(t){document.querySelectorAll('.nav-tab').forEach(e=>e.classList.remove('active'));document.querySelectorAll('.panel').forEach(e=>e.classList.remove('active'));document.querySelector('.nav-tab[data-tab="'+t+'"]').classList.add('active');document.getElementById(t+'-panel').classList.add('active')}
+function openUploadModal(){document.getElementById('uploadModal').classList.add('active')}
+function closeModal(){document.getElementById('uploadModal').classList.remove('active')}
+
+// ========== نظام الرفع الحقيقي ==========
+document.addEventListener('DOMContentLoaded', function() {
+    const uploadZone = document.querySelector('.upload-zone');
+    const fileInput = document.querySelector('.upload-zone input[type="file"]');
+    
+    // سحب وإفلات
+    uploadZone.addEventListener('dragover', (e) => {
+        e.preventDefault();
+        uploadZone.style.borderColor = '#159895';
+        uploadZone.style.background = '#f0fdfa';
+    });
+    
+    uploadZone.addEventListener('dragleave', () => {
+        uploadZone.style.borderColor = '#cbd5e1';
+        uploadZone.style.background = 'transparent';
+    });
+    
+    uploadZone.addEventListener('drop', (e) => {
+        e.preventDefault();
+        uploadZone.style.borderColor = '#cbd5e1';
+        uploadZone.style.background = 'transparent';
+        const files = e.dataTransfer.files;
+        if (files.length > 0) uploadFiles(files);
+    });
+    
+    fileInput.addEventListener('change', function() {
+        if (this.files.length > 0) uploadFiles(this.files);
+    });
+});
+
+function uploadFiles(files) {
+    const modalBody = document.querySelector('.modal-body');
+    const progressDiv = document.createElement('div');
+    progressDiv.innerHTML = '<div style="margin-top:15px;padding:10px;background:#f0fdfa;border-radius:8px;"><p>⏳ جاري الرفع...</p><div style="width:100%;height:8px;background:#e2e8f0;border-radius:4px;overflow:hidden;"><div id="progressBar" style="width:0%;height:100%;background:linear-gradient(90deg,#159895,#1a5f7a);transition:width 0.3s;"></div></div></div>';
+    modalBody.appendChild(progressDiv);
+    
+    const progressBar = document.getElementById('progressBar');
+    let uploaded = 0;
+    
+    Array.from(files).forEach((file, index) => {
+        const formData = new FormData();
+        formData.append('file', file);
+        
+        const xhr = new XMLHttpRequest();
+        
+        xhr.upload.addEventListener('progress', (e) => {
+            if (e.lengthComputable) {
+                const percent = (e.loaded / e.total) * 100;
+                progressBar.style.width = percent + '%';
+            }
+        });
+        
+        xhr.addEventListener('load', function() {
+            uploaded++;
+            const response = JSON.parse(xhr.responseText);
+            
+            if (response.success) {
+                // إضافة الملف للجدول
+                addFileToTable(response.name, response.file, 'منشور');
+            }
+            
+            if (uploaded === files.length) {
+                progressDiv.innerHTML = '<div style="margin-top:15px;padding:10px;background:#d1fae5;border-radius:8px;color:#065f46;">✅ تم رفع ' + uploaded + ' ملف بنجاح!</div>';
+                setTimeout(() => {
+                    closeModal();
+                    progressDiv.remove();
+                }, 2000);
+            }
+        });
+        
+        xhr.addEventListener('error', () => {
+            progressDiv.innerHTML = '<div style="margin-top:15px;padding:10px;background:#fee2e2;border-radius:8px;color:#991b1b;">❌ فشل في رفع الملف</div>';
+        });
+        
+        xhr.open('POST', 'upload.php');
+        xhr.send(formData);
+    });
+}
+
+function addFileToTable(name, path, status) {
+    const table = document.querySelector('.uploads-table tbody');
+    const row = document.createElement('tr');
+    const today = new Date().toLocaleDateString('ar-SA');
+    const type = name.endsWith('.mp4') ? '🎥' : name.endsWith('.pdf') ? '📄' : name.match(/(jpg|jpeg|png|gif)/) ? '📸' : '📰';
+    
+    row.innerHTML = '<td><span class="file-type">' + type + '</span></td>' +
+        '<td>' + name + '</td>' +
+        '<td>' + today + '</td>' +
+        '<td>-</td>' +
+        '<td><span class="status published">✅ ' + status + '</span></td>' +
+        '<td><button class="icon-btn" onclick="viewFile(\'' + path + '\')">👁️</button><button class="icon-btn" onclick="deleteFile(this)">🗑️</button></td>';
+    
+    table.insertBefore(row, table.firstChild);
+}
+
+function viewFile(path) {
+    window.open(path, '_blank');
+}
+
+function deleteFile(btn) {
+    if (confirm('هل تريد حذف هذا الملف؟')) {
+        btn.closest('tr').remove();
+    }
+}
+
+document.querySelectorAll('.day-btn').forEach(b=>b.addEventListener('click',function(){document.querySelectorAll('.day-btn').forEach(e=>e.classList.remove('active'));this.classList.add('active')}));
+document.querySelectorAll('.filter-btn').forEach(b=>b.addEventListener('click',function(){document.querySelectorAll('.filter-btn').forEach(e=>e.classList.remove('active'));this.classList.add('active')}));
+document.querySelectorAll('.child-btn').forEach(b=>b.addEventListener('click',function(){document.querySelectorAll('.child-btn').forEach(e=>e.classList.remove('active'));this.classList.add('active')}));
+</script>
+</body>
+</html>
